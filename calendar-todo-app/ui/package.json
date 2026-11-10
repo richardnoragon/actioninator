@@ -27,9 +27,9 @@
     "@fullcalendar/timegrid": "^6.1.11",
     "@tauri-apps/api": "^1.5.3",
     "date-fns": "^3.3.1",
-  "react": "18.2.0",
+    "react": "18.2.0",
     "react-beautiful-dnd": "^13.1.1",
-  "react-dom": "18.2.0",
+    "react-dom": "18.2.0",
     "react-markdown": "^10.1.0"
   },
   "devDependencies": {
@@ -38,16 +38,18 @@
     "@testing-library/user-event": "^14.6.1",
     "@types/jest": "^29.5.14",
     "@types/node": "^20.11.25",
-  "@types/react": "18.2.66",
+    "@types/react": "18.2.66",
     "@types/react-beautiful-dnd": "^13.1.8",
-  "@types/react-dom": "18.2.22",
+    "@types/react-dom": "18.2.22",
     "@vitejs/plugin-react": "^4.2.1",
     "identity-obj-proxy": "^3.0.0",
     "jest": "^29.7.0",
     "jest-axe": "^10.0.0",
     "jest-environment-jsdom": "^29.7.0",
+    "prettier": "^3.9.10",
     "ts-jest": "^29.3.1",
     "typescript": "^5.4.2",
     "vite": "^5.2.0"
-  }
+  },
+  "license": "GPL-3.0-only"
 }

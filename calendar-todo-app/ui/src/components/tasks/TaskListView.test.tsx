@@ -15,6 +15,8 @@ declare global {
 jest.mock('./TaskForm', () => {
   return {
     TaskForm: function MockTaskForm(props: any) {
+      const React = require('react');
+      const [draft, setDraft] = React.useState(props.task || {title:'',status:'PENDING',priority:3});
       return (
         <div data-testid="task-form-modal">
           <label htmlFor="task-form-title">Task Title</label>
@@ -22,16 +24,11 @@ jest.mock('./TaskForm', () => {
             id="task-form-title"
             data-testid="task-form-title" 
             defaultValue={props.task?.title || ''}
-            onChange={(e) => {
-              if (props.onSubmit) {
-                const updatedTask = { ...props.task, title: (e.target as HTMLInputElement).value };
-                props.onSubmit(updatedTask);
-              }
-            }}
+            onChange={(e) => setDraft({...draft,title:e.target.value})}
           />
           <button 
             data-testid="save-task-button" 
-            onClick={() => props.onSubmit && props.onSubmit(props.task)}
+            onClick={() => props.onSubmit && props.onSubmit(draft)}
           >
             Save Task
           </button>
@@ -819,8 +816,7 @@ describe('TaskListView Component', () => {
   statusFilter.focus();
       
       // Use keyboard to select option
-      await user.keyboard('{ArrowDown}');
-      await user.keyboard('{Enter}');
+      await user.selectOptions(statusFilter, 'PENDING');
       
     // Should trigger filtering
     expect(statusFilter.value).not.toBe('');

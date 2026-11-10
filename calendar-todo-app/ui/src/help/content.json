@@ -1,0 +1,375 @@
+[
+  {
+    "id": "getting-started",
+    "title": "Your first project and task",
+    "category": "01 Getting Started",
+    "description": "Create a project, add a task, then find it in different views.",
+    "keywords": [
+      "welcome",
+      "onboarding",
+      "first",
+      "start",
+      "create",
+      "add",
+      "task",
+      "project"
+    ],
+    "body": [
+      "Actioninator organizes local tasks and projects. A task has shared details; each project has its own status for that task.",
+      "Choose Create project, enter a name and Save. Then choose Create task, give it a title and Save task. New standalone tasks appear in Unassigned.",
+      "Choose Add to project on a task to attach it to a project. Confirm copy source, an existing destination column, or a new custom column.",
+      "Use View to choose Status board, Project board, Task list or Task calendar. The project picker controls which projects you see. Help is always available from the header or F1."
+    ],
+    "related": [
+      "projects",
+      "membership",
+      "shortcuts"
+    ]
+  },
+  {
+    "id": "projects",
+    "title": "Shared tasks and independent project status",
+    "category": "02 Core Concepts",
+    "description": "Understand why a task can be Done in one project and To Do in another.",
+    "keywords": [
+      "project",
+      "projects",
+      "status",
+      "shared",
+      "independent",
+      "completion"
+    ],
+    "body": [
+      "Title, description, priority and due date belong to the shared task. Editing them updates all appearances.",
+      "A project membership has its own status, completion time and position. Marking a card Done changes only the project named on that card.",
+      "The same task may be Done in Alpha and In Progress in Beta. Status mode shows labeled project boards; project mode groups cards by project.",
+      "Unassigned contains tasks with no project memberships. Removing the final membership reveals the retained standalone status rather than inventing a combined project status."
+    ],
+    "related": [
+      "membership",
+      "columns",
+      "progress"
+    ]
+  },
+  {
+    "id": "membership",
+    "title": "Add a task to another project",
+    "category": "03 Common Tasks",
+    "description": "Copy, select or create the destination status without losing the source.",
+    "keywords": [
+      "add",
+      "copy",
+      "move",
+      "drag",
+      "membership",
+      "memberships",
+      "task",
+      "project",
+      "attach"
+    ],
+    "body": [
+      "Choose Add to project, or drag a card into another project. This adds a membership and keeps the source project.",
+      "Copy source places the new membership in the destination default for that base status. Existing column uses the column you select. Create custom status column asks for its name and a To Do, In Progress or Done mapping.",
+      "Confirm Add membership to save. Cancel writes nothing. A repeated add preserves any existing destination membership rather than resetting it.",
+      "Remove from project removes only that membership. Delete everywhere deletes the shared task after confirmation."
+    ],
+    "related": [
+      "projects",
+      "columns",
+      "deletion"
+    ]
+  },
+  {
+    "id": "columns",
+    "title": "Status columns and default destinations",
+    "category": "02 Core Concepts",
+    "description": "Custom columns map to three clear underlying statuses.",
+    "keywords": [
+      "column",
+      "columns",
+      "default",
+      "defaults",
+      "todo",
+      "pending",
+      "progress",
+      "done",
+      "status"
+    ],
+    "body": [
+      "Every status column maps to To Do, In Progress or Done. Several columns can share the same mapping, such as Review and Testing mapped to In Progress.",
+      "Use as default selects the destination for a status change when no specific column is chosen. A matching current column is retained.",
+      "Drag between columns, choose the card status-column selector, or use Up and Down. Names do not control status. Column mapping changes after creation are outside this delivery.",
+      "Deleting a default column needs another default of the same status. The final column for a status cannot be deleted without replacement."
+    ],
+    "related": [
+      "projects",
+      "deletion",
+      "shortcuts"
+    ]
+  },
+  {
+    "id": "progress",
+    "title": "Project labels and completion percentage",
+    "category": "02 Core Concepts",
+    "description": "Keep the manual project label separate from task completion.",
+    "keywords": [
+      "progress",
+      "percentage",
+      "percent",
+      "manual",
+      "label",
+      "project",
+      "done"
+    ],
+    "body": [
+      "Edit project status changes a manual label such as Waiting for review. Task changes do not overwrite it.",
+      "The completion percentage is Done memberships divided by all memberships in that project. A shared task counts once per project, using its independent status there.",
+      "An empty project shows No tasks and 0%. A project can have a manual label that differs from its completion percentage; both describe different things."
+    ],
+    "related": [
+      "projects",
+      "membership"
+    ]
+  },
+  {
+    "id": "deletion",
+    "title": "Remove and delete safely",
+    "category": "03 Common Tasks",
+    "description": "Understand membership removal and destination-preserving deletion.",
+    "keywords": [
+      "delete",
+      "remove",
+      "deletion",
+      "lost",
+      "task",
+      "column",
+      "project"
+    ],
+    "body": [
+      "Remove from project keeps the shared task and every other membership. Delete everywhere removes the task itself after confirmation.",
+      "Deleting a nonempty project requires a destination. An existing destination membership keeps its status, completion time and position. Source-only memberships transfer using the destination defaults.",
+      "Deleting a status column moves its tasks into the selected destination and applies that column mapping. Replace any default that would be removed.",
+      "Cancel leaves data unchanged. If an operation fails, retain your input and retry after reviewing the error. Back up private data before larger cleanup."
+    ],
+    "related": [
+      "membership",
+      "columns",
+      "backup",
+      "recovery"
+    ]
+  },
+  {
+    "id": "search",
+    "title": "Find tasks and choose views",
+    "category": "03 Common Tasks",
+    "description": "Search tasks, select projects and use the list or monthly calendar.",
+    "keywords": [
+      "search",
+      "find",
+      "filter",
+      "filters",
+      "list",
+      "calendar",
+      "due",
+      "date"
+    ],
+    "body": [
+      "The task search field filters task titles and descriptions in the selected projects. The status filter narrows memberships; project selection changes visibility without rewriting data.",
+      "Task list shows a shared task once with project-specific status badges. Choose a badge to edit that project state.",
+      "Task calendar groups tasks by due date and provides month navigation. Undated tasks remain visible in No due date.",
+      "The main Search tab searches the connected shared task/event/note data. Browser-only Vite development has no Tauri persistence backend."
+    ],
+    "related": [
+      "projects",
+      "getting-started",
+      "recovery"
+    ]
+  },
+  {
+    "id": "backup",
+    "title": "Backups and recovery",
+    "category": "04 Advanced Features",
+    "description": "Protect local data and understand upgrade backup limits.",
+    "keywords": [
+      "backup",
+      "backups",
+      "restore",
+      "recovery",
+      "database",
+      "upgrade",
+      "migration"
+    ],
+    "body": [
+      "Actioninator stores data locally. Verified upgrade backups protect supported schema adoption; they are not an ongoing scheduled backup service.",
+      "For manual file backup or restore, fully close the application and preserve the database and associated SQLite sidecar files when present. Keep backups private.",
+      "To recover an upgrade, retain the current files and restore the verified backup with its matching earlier application version. Restoring an older backup loses later edits.",
+      "Do not restore into a running application, edit database tables as an import workaround, or attach personal databases to public issue reports."
+    ],
+    "related": [
+      "recovery",
+      "availability",
+      "report"
+    ]
+  },
+  {
+    "id": "availability",
+    "title": "Feature availability and import/export",
+    "category": "04 Advanced Features",
+    "description": "Distinguish delivered task workflows from historical modules and future work.",
+    "keywords": [
+      "import",
+      "export",
+      "ics",
+      "csv",
+      "sync",
+      "cloud",
+      "plugin",
+      "reminder",
+      "notes",
+      "version"
+    ],
+    "body": [
+      "The current verified delivery focuses on task/project workflows, with connected calendar CRUD and search entry points.",
+      "The repository contains historical recurrence, reminder, note, tracking and import/export modules. Their presence does not certify all of those workflows in the packaged application.",
+      "There is no certified task import/export flow, cloud synchronization, account system or production plugin API in this delivery. Help never offers a button for an unavailable operation.",
+      "User assistance is local and works without an external AI service. Cloud help and AI-powered suggestions are future options, not hidden network features."
+    ],
+    "related": [
+      "getting-started",
+      "backup",
+      "releases"
+    ]
+  },
+  {
+    "id": "recovery",
+    "title": "Troubleshoot a task or save problem",
+    "category": "05 Troubleshooting",
+    "description": "Diagnose load, save, visibility and project-status problems.",
+    "keywords": [
+      "error",
+      "failed",
+      "failure",
+      "retry",
+      "conflict",
+      "missing",
+      "problem",
+      "troubleshoot",
+      "save"
+    ],
+    "body": [
+      "Load failed: choose Reload data or Refresh. A browser-only page cannot reach the Tauri backend; use the native desktop build.",
+      "Save failed: your form stays open with its values. Review the error, correct the input or storage issue, then retry. Wait for an in-progress save to finish.",
+      "Data changed: review the refreshed state before submitting again. The application does not silently overwrite a newer saved snapshot.",
+      "Task missing: clear search/status filters, select the relevant projects, then check Unassigned. A shared task may have a different status in another project.",
+      "Unexpected progress: inspect that project membership and its column mapping. Manual project status is independent of the percentage."
+    ],
+    "related": [
+      "projects",
+      "search",
+      "backup",
+      "report"
+    ]
+  },
+  {
+    "id": "shortcuts",
+    "title": "Keyboard and navigation reference",
+    "category": "06 Reference",
+    "description": "Use help shortcuts, standard form navigation and keyboard movement.",
+    "keywords": [
+      "keyboard",
+      "shortcut",
+      "shortcuts",
+      "keys",
+      "accessibility",
+      "f1",
+      "palette"
+    ],
+    "body": [
+      "F1 opens help for the current screen. Finish or cancel an editing dialog first. Ctrl+Shift+P opens the action palette when no editing dialog is active.",
+      "Tab and Shift+Tab move through controls. Dialogs keep focus within their actions; Escape closes an assistance dialog or cancels an editable dialog when no save is pending.",
+      "Use card status selectors and Up/Down buttons to move tasks without dragging. Project membership can be added from the Add to project button.",
+      "Help tours can be closed and replayed. You can opt into a small tip instead of receiving repeated automatic prompts. Native screen-reader and physical-keyboard acceptance still requires the separate tester."
+    ],
+    "related": [
+      "getting-started",
+      "columns",
+      "recovery"
+    ]
+  },
+  {
+    "id": "releases",
+    "title": "Release notes and current status",
+    "category": "07 Release Notes",
+    "description": "Read the current development changes without mistaking them for a release.",
+    "keywords": [
+      "release",
+      "releases",
+      "notes",
+      "changelog",
+      "version",
+      "new"
+    ],
+    "body": [
+      "Unreleased: persistent project memberships, independent statuses, mapped columns/defaults, safe lifecycle flows, retry recovery, monthly calendar and native workflow probes.",
+      "The documentation and local assistance framework have been adapted to Actioninator, including onboarding, searchable help, feature tours and guided tasks.",
+      "No certified public 1.0 release is recorded. Current package versions must be aligned before a release candidate. Native accessibility and clean installation-package acceptance remain separate release work."
+    ],
+    "related": [
+      "availability",
+      "about",
+      "report"
+    ]
+  },
+  {
+    "id": "report",
+    "title": "Report a problem",
+    "category": "06 Reference",
+    "description": "Share a useful sanitized report and contact the maintainer privately for sensitive issues.",
+    "keywords": [
+      "report",
+      "bug",
+      "problem",
+      "security",
+      "contact",
+      "conduct",
+      "email"
+    ],
+    "body": [
+      "For an ordinary defect, include the app/source version, Linux distribution, expected and actual behavior, reproduction steps and sanitized error text in the repository issue workflow.",
+      "Send vulnerabilities or conduct concerns privately to richardnoragon@mac.com. Do not put exploit details, credentials or personal databases in a public issue.",
+      "The help system does not send reports automatically. Review any text and attachments yourself before sharing them. No response-time or bounty promise is established."
+    ],
+    "related": [
+      "recovery",
+      "backup",
+      "about"
+    ]
+  },
+  {
+    "id": "about",
+    "title": "About Actioninator",
+    "category": "06 Reference",
+    "description": "Local desktop tasks and projects, with GPL version 3 licensing.",
+    "keywords": [
+      "about",
+      "license",
+      "gpl",
+      "privacy",
+      "offline",
+      "help",
+      "learning",
+      "concept"
+    ],
+    "body": [
+      "Actioninator is a local Rust/Tauri/SQLite/React desktop application for calendar and task/project work.",
+      "Project code is licensed GPL-3.0-only. Third-party components retain their own licenses. See the repository LICENSE.md for the full GNU GPL version 3 text.",
+      "Help articles, search, tours, a read-only sample and guided task instructions run locally. The sample never writes to your project database.",
+      "Use the core-concept articles to learn why shared tasks can have independent project statuses. Use task guides for the actions themselves."
+    ],
+    "related": [
+      "projects",
+      "availability",
+      "releases"
+    ]
+  }
+]

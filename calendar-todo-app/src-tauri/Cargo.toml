@@ -2,15 +2,16 @@
 name = "calendar-todo-app"
 version = "0.1.0"
 description = "Calendar and Todo Application"
-authors = ["you"]
-license = ""
-repository = ""
+authors = ["Actioninator contributors"]
+license = "GPL-3.0-only"
+repository = "https://github.com/richardnoragon/actioninator"
 edition = "2021"
 
 [build-dependencies]
 tauri-build = { version = "1.5", features = [] }
 
 [dependencies]
+calendar-todo-core = { path = "../core" }
 tauri = { version = "1.5", features = ["shell-open"] }
 serde = { version = "1.0", features = ["derive"] }
 serde_json = "1.0"

@@ -53,3 +53,8 @@ Cargo.lock
 **/.temp
 **/.cache
 **/.parcel-cache
+
+# Reproducible task-core and Linux build dependencies
+!calendar-todo-app/core/Cargo.lock
+!calendar-todo-app/src-tauri/Cargo.lock
+!calendar-todo-app/ui/package-lock.json

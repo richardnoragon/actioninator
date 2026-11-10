@@ -22,13 +22,10 @@ const SCENARIOS = [
     name: 'ui-search-component-performance',
     category: 'UI',
     budgetMs: 4000,
-    command: 'npm',
+    command: process.execPath,
+    cwd: join(projectRoot, 'ui'),
     args: [
-      '--prefix',
-      'ui',
-      'exec',
-      'jest',
-      '--',
+      join(projectRoot, 'ui/node_modules/jest/bin/jest.js'),
       '--runInBand',
       '--ci',
       '--verbose=false',
@@ -42,19 +39,16 @@ const SCENARIOS = [
     name: 'ui-task-list-performance',
     category: 'UI',
     budgetMs: 6000,
-    command: 'npm',
+    command: process.execPath,
+    cwd: join(projectRoot, 'ui'),
     args: [
-      '--prefix',
-      'ui',
-      'exec',
-      'jest',
-      '--',
+      join(projectRoot, 'ui/node_modules/jest/bin/jest.js'),
       '--runInBand',
       '--ci',
       '--verbose=false',
       '--collectCoverage=false',
       '--runTestsByPath',
-      'src/components/tasks/TaskListView.test.tsx'
+      'src/components/tasks/TaskWorkspace.test.tsx'
     ],
     description: 'Dense task list rendering and virtualization guardrails'
   },
@@ -63,7 +57,7 @@ const SCENARIOS = [
     category: 'Backend',
     budgetMs: 8000,
     command: 'cargo',
-    args: ['test', 'query_optimization_tests', '--', '--nocapture'],
+    args: ['test', '--manifest-path', 'core/Cargo.toml', '--locked', 'query_plans', '--', '--nocapture'],
     description: 'Hot query plan validation and index usage'
   },
   {
@@ -71,7 +65,7 @@ const SCENARIOS = [
     category: 'Backend',
     budgetMs: 10000,
     command: 'cargo',
-    args: ['test', 'search_tests', '--', '--nocapture'],
+    args: ['test', '--manifest-path', 'core/Cargo.toml', '--locked', 'search_regression', '--', '--nocapture'],
     description: 'FTS-backed search path and large dataset regression checks'
   },
   {
@@ -79,7 +73,7 @@ const SCENARIOS = [
     category: 'Backend',
     budgetMs: 8000,
     command: 'cargo',
-    args: ['test', 'performance_tests', '--', '--nocapture'],
+    args: ['test', '--manifest-path', 'core/Cargo.toml', '--locked', 'performance_snapshot', '--', '--nocapture'],
     description: 'Bulk database and search performance smoke tests'
   }
 ];
@@ -110,7 +104,7 @@ function runScenario(scenario) {
     const commandDisplay = `${scenario.command} ${scenario.args.join(' ')}`;
 
     const child = spawn(scenario.command, scenario.args, {
-      cwd: projectRoot,
+      cwd: scenario.cwd || projectRoot,
       env: {
         ...process.env
       },
@@ -269,6 +263,7 @@ async function main() {
   const summaryMdPath = join(resultsDir, 'results_summary.md');
   writeFileSync(summaryMdPath, summaryMdLines.join('\n'), 'utf8');
 
+  if (rollup.failed > 0) process.exitCode = 1;
   console.log('Performance regression suite complete.');
   console.log(`Summary JSON: ${summaryJsonPath}`);
   console.log(`Summary MD:   ${summaryMdPath}`);

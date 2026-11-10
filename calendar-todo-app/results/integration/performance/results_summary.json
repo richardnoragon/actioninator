@@ -1,0 +1,86 @@
+{
+  "executionId": "performance_regression_20261110T163123Z",
+  "startedUtc": "2026-11-10T16:31:23.770Z",
+  "durationMs": 3781,
+  "environment": {
+    "nodeVersion": "v22.22.1",
+    "platform": "linux",
+    "release": "7.0.0-43-generic",
+    "arch": "x64",
+    "icuVersion": "78.2"
+  },
+  "results": [
+    {
+      "name": "ui-search-component-performance",
+      "category": "UI",
+      "description": "Search debounce and large-result handling",
+      "command": "/usr/bin/node /home/sproket01/Projects/actioninator/actioninator/calendar-todo-app/ui/node_modules/jest/bin/jest.js --runInBand --ci --verbose=false --collectCoverage=false --runTestsByPath src/components/search/Search.perf.test.tsx",
+      "budgetMs": 4000,
+      "durationMs": 1281,
+      "exitCode": 0,
+      "status": "PASS",
+      "failureReason": null,
+      "logFile": "/home/sproket01/Projects/actioninator/actioninator/calendar-todo-app/logs/integration/performance/ui-search-component-performance_20261110T163123Z.log",
+      "budgetUtilizationPct": 32
+    },
+    {
+      "name": "ui-task-list-performance",
+      "category": "UI",
+      "description": "Dense task list rendering and virtualization guardrails",
+      "command": "/usr/bin/node /home/sproket01/Projects/actioninator/actioninator/calendar-todo-app/ui/node_modules/jest/bin/jest.js --runInBand --ci --verbose=false --collectCoverage=false --runTestsByPath src/components/tasks/TaskWorkspace.test.tsx",
+      "budgetMs": 6000,
+      "durationMs": 2310,
+      "exitCode": 0,
+      "status": "PASS",
+      "failureReason": null,
+      "logFile": "/home/sproket01/Projects/actioninator/actioninator/calendar-todo-app/logs/integration/performance/ui-task-list-performance_20261110T163125Z.log",
+      "budgetUtilizationPct": 39
+    },
+    {
+      "name": "backend-query-optimization-tests",
+      "category": "Backend",
+      "description": "Hot query plan validation and index usage",
+      "command": "cargo test --manifest-path core/Cargo.toml --locked query_plans -- --nocapture",
+      "budgetMs": 8000,
+      "durationMs": 49,
+      "exitCode": 0,
+      "status": "PASS",
+      "failureReason": null,
+      "logFile": "/home/sproket01/Projects/actioninator/actioninator/calendar-todo-app/logs/integration/performance/backend-query-optimization-tests_20261110T163127Z.log",
+      "budgetUtilizationPct": 1
+    },
+    {
+      "name": "backend-search-regression-tests",
+      "category": "Backend",
+      "description": "FTS-backed search path and large dataset regression checks",
+      "command": "cargo test --manifest-path core/Cargo.toml --locked search_regression -- --nocapture",
+      "budgetMs": 10000,
+      "durationMs": 55,
+      "exitCode": 0,
+      "status": "PASS",
+      "failureReason": null,
+      "logFile": "/home/sproket01/Projects/actioninator/actioninator/calendar-todo-app/logs/integration/performance/backend-search-regression-tests_20261110T163127Z.log",
+      "budgetUtilizationPct": 1
+    },
+    {
+      "name": "backend-performance-tests",
+      "category": "Backend",
+      "description": "Bulk database and search performance smoke tests",
+      "command": "cargo test --manifest-path core/Cargo.toml --locked performance_snapshot -- --nocapture",
+      "budgetMs": 8000,
+      "durationMs": 81,
+      "exitCode": 0,
+      "status": "PASS",
+      "failureReason": null,
+      "logFile": "/home/sproket01/Projects/actioninator/actioninator/calendar-todo-app/logs/integration/performance/backend-performance-tests_20261110T163127Z.log",
+      "budgetUtilizationPct": 1
+    }
+  ],
+  "rollup": {
+    "total": 5,
+    "passed": 5,
+    "failed": 0,
+    "averageDurationMs": 755,
+    "budgetBreaches": 0
+  }
+}

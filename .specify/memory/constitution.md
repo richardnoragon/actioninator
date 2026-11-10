@@ -1,50 +1,57 @@
-# [PROJECT_NAME] Constitution
-<!-- Example: Spec Constitution, TaskFlow Constitution, etc. -->
+# Actioninator project constitution
 
-## Core Principles
+Version: 0.1.0 working agreement. Updated: 2026-11-10.
+Formal ratification is not recorded; this document consolidates the existing project
+choices and delivered architecture rather than inventing a new approval workflow.
 
-### [PRINCIPLE_1_NAME]
-<!-- Example: I. Library-First -->
-[PRINCIPLE_1_DESCRIPTION]
-<!-- Example: Every feature starts as a standalone library; Libraries must be self-contained, independently testable, documented; Clear purpose required - no organizational-only libraries -->
+## Core principles
 
-### [PRINCIPLE_2_NAME]
-<!-- Example: II. CLI Interface -->
-[PRINCIPLE_2_DESCRIPTION]
-<!-- Example: Every library exposes functionality via CLI; Text in/out protocol: stdin/args → stdout, errors → stderr; Support JSON + human-readable formats -->
+### I. Explicit task and project identity
 
-### [PRINCIPLE_3_NAME]
-<!-- Example: III. Test-First (NON-NEGOTIABLE) -->
-[PRINCIPLE_3_DESCRIPTION]
-<!-- Example: TDD mandatory: Tests written → User approved → Tests fail → Then implement; Red-Green-Refactor cycle strictly enforced -->
+A task owns shared details. Each project membership owns its status, completion and
+placement. No operation silently changes every project's status or infers status from
+a column name. Product behavior follows [the recorded decisions](../../DECISIONS.md).
 
-### [PRINCIPLE_4_NAME]
-<!-- Example: IV. Integration Testing -->
-[PRINCIPLE_4_DESCRIPTION]
-<!-- Example: Focus areas requiring integration tests: New library contract tests, Contract changes, Inter-service communication, Shared schemas -->
+### II. Local persistence and recoverability
 
-### [PRINCIPLE_5_NAME]
-<!-- Example: V. Observability, VI. Versioning & Breaking Changes, VII. Simplicity -->
-[PRINCIPLE_5_DESCRIPTION]
-<!-- Example: Text I/O ensures debuggability; Structured logging required; Or: MAJOR.MINOR.BUILD format; Or: Start simple, YAGNI principles -->
+The portable Rust core owns domain transactions and versioned SQLite migrations.
+Preserve legacy data, verify upgrade backups, reject unknown schemas and keep retries
+idempotent. Do not expose arbitrary SQL to the UI or claim rollback without evidence.
 
-## [SECTION_2_NAME]
-<!-- Example: Additional Constraints, Security Requirements, Performance Standards, etc. -->
+### III. One authoritative workspace state
 
-[SECTION_2_CONTENT]
-<!-- Example: Technology stack requirements, compliance standards, deployment policies, etc. -->
+React views consume a coherent snapshot through explicit Tauri contracts. Writes have
+observable success/failure, conflicts refresh safely, and late reads do not overwrite
+newer saves. Keep shell navigation usable during feature loading.
 
-## [SECTION_3_NAME]
-<!-- Example: Development Workflow, Review Process, Quality Gates, etc. -->
+### IV. Evidence proportional to change
 
-[SECTION_3_CONTENT]
-<!-- Example: Code review requirements, testing gates, deployment approval process, etc. -->
+Domain, migration and workflow changes need focused executable checks. Native-sensitive
+behavior also needs native evidence. Documentation corrections need link/consistency
+validation. Automated tests do not certify the separate tester's accessibility or
+installation-package acceptance.
 
-## Governance
-<!-- Example: Constitution supersedes all other practices; Amendments require documentation, approval, migration plan -->
+### V. Honest scope and usable assistance
 
-[GOVERNANCE_RULES]
-<!-- Example: All PRs/reviews must verify compliance; Complexity must be justified; Use [GUIDANCE_FILE] for runtime development guidance -->
+Document the actual implementation, limitations and remaining decisions. Historical
+modules, example templates and package version numbers are not release certification.
+Use clear task-oriented help, discoverable actions and recoverable errors; assistance
+implementation scope follows the owner's current decisions.
 
-**Version**: [CONSTITUTION_VERSION] | **Ratified**: [RATIFICATION_DATE] | **Last Amended**: [LAST_AMENDED_DATE]
-<!-- Example: Version: 2.1.1 | Ratified: 2025-06-13 | Last Amended: 2025-07-16 -->
+## Working environment
+
+One developer and one separate tester use Linux and Docker. Work is completed by
+acceptance criteria without measuring human effort in days, fixed sprint durations
+or velocity. Rust/Tauri, SQLite and React/TypeScript remain the current stack.
+
+## Delivery and governance
+
+Maintain the changelog, user/help content, decisions and template traceability when
+behavior changes. Record release scope, exact validation and tester results before
+requesting owner publication approval. Existing user authorization controls current
+work; this working agreement does not require reapproval for routine reversible edits.
+Never mark another person's review or acceptance complete without their evidence.
+
+Amend this document when a recorded product/architecture choice changes and link the
+superseding decision. Reusable generator files under `.specify/templates` retain tokens
+for future instantiation; active feature documents must replace their generic examples.

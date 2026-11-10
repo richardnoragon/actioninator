@@ -2,12 +2,26 @@
 
 ## Current Project Status
 
-- `cargo tauri build` now completes end‑to‑end, producing MSI and NSIS bundles without Vite export errors or missing assets.
-- Front-end build pipeline (`npm run build`) runs cleanly after tightening tsconfig coverage and aligning component exports/imports.
-- UI integration suites execute from the new enterprise layout (`ui/tests/integration/suites/date-time`) with strict TS checks and green runs via `npx jest --config jest.datetime.config.js`.
-- Shared test typings and mocks eliminate prior TS2304 `global` references across date/time specs.
+- Task/project implementation TK-00–05 is present: real persistent runtime, versioned
+  migration, independent per-project status, status/project boards, recovery controls,
+  accessible movement, list/calendar integration, and quick creation.
+- Recorded automated checks: 14 portable-core tests, 36 selected UI tests, production
+  build/bundle budgets, and all five performance scenarios pass.
+- The Linux desktop binary compiles in Docker. Actual-binary restart and embedded
+  WebView-to-Rust reads and real UI project/task/status writes pass; independent native accessibility/package
+  acceptance remains open in the [acceptance record](planning/task_kanban_acceptance.md).
+- Earlier Windows MSI/NSIS generation and date/time suite reports are historical
+  evidence; this delivery does not renew Windows installer or full legacy-suite certification.
 
-## Implementation Overview
+## Supplied project templates and local assistance
+
+All 15 supplied templates have project-specific documents, with populated feature
+planning and a project constitution. GPL-3.0-only and the owner-provided reporting
+contact are reflected in policies/metadata. The runtime includes local onboarding,
+search/context help, real-control tours, guided forms, sample, palette and troubleshooting.
+See the [template audit](process/template_document_audit.md) for coverage and fresh evidence.
+
+## Historical build/test implementation overview
 
 - Refactored `App.tsx` to use default component imports, simplified view rendering, and removed nested ternaries flagged by linting.
 - Created `tsconfig.datetime.json` plus updated `jest.datetime.config.js` to consume the dedicated config through modern `transform` options.
@@ -53,3 +67,5 @@
 ### Next Theme Queue
 
 - After the performance track above, the next roadmap theme selected is Task/Kanban UX improvements.
+- The [concrete sprint backlog](planning/task_kanban_sprint_backlog.md) proposes consistent task state, atomic ordering, visible unassigned tasks, safe column deletion, and accessible error recovery. Reliability is the confirmed priority, with switchable status/project board modes, synchronized manual status changes, and required task relocation before nonempty-column deletion. One developer and a separate tester work on Linux with Docker, without time estimates; multiple project memberships and custom status columns with defaults are confirmed. Independent per-project task status, project-level progress, and additive project dragging are confirmed. User-selected membership status (copy/select/create) and manual project status alongside calculated completion are confirmed. Project-list selection, project-scoped status edits, destination-state preservation on deletion, and mapped custom status creation are confirmed. The [TK-00 design](design/tk00_board_context_design.md) is recorded with schema constraint checks. TK-00–05 implementation is now present with automated [acceptance evidence](planning/task_kanban_acceptance.md). Independent native accessibility and package acceptance remain open.
+- The [implementation checklist](process/project_checklist.md) was reconciled on 2026-11-10 to distinguish implemented work and historical build reports from outstanding release validation.
