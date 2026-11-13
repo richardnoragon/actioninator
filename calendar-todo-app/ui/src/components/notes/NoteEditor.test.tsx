@@ -196,8 +196,9 @@ describe('NoteEditor Component', () => {
 
       await user.click(screen.getByRole('button', { name: 'Edit' }));
       // Clear and retype content
-      await user.clear(contentTextarea);
-      await user.type(contentTextarea, '## Modified');
+      const updatedTextarea = screen.getByPlaceholderText('Write your note in Markdown...');
+      await user.clear(updatedTextarea);
+      await user.type(updatedTextarea, '## Modified');
 
       await user.click(screen.getByRole('button', { name: 'Preview' }));
       expect(screen.getByTestId('markdown-preview')).toHaveTextContent('## Modified');
@@ -289,6 +290,8 @@ describe('NoteEditor Component', () => {
         expect(failingOnSubmit).toHaveBeenCalled();
       });
 
+      expect(screen.getByRole('alert')).toHaveTextContent('Could not save the note');
+      expect(screen.getByPlaceholderText('Note title')).toHaveValue('Error Test');
       consoleError.mockRestore();
     });
   });

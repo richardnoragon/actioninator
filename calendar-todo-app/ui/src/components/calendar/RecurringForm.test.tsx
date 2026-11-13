@@ -66,7 +66,7 @@ describe('RecurringForm Component', () => {
       render(<RecurringForm onChange={mockOnChange} />);
       
       await user.click(screen.getByLabelText(/repeat this event/i));
-      await user.selectOptions(screen.getByRole('combobox'), 'DAILY');
+      await user.selectOptions(screen.getByRole('combobox', { name: 'Repeat frequency' }), 'DAILY');
       
       await waitFor(() => {
         expect(mockOnChange).toHaveBeenCalledWith(
@@ -84,7 +84,7 @@ describe('RecurringForm Component', () => {
       render(<RecurringForm onChange={mockOnChange} />);
       
       await user.click(screen.getByLabelText(/repeat this event/i));
-      await user.selectOptions(screen.getByRole('combobox'), 'MONTHLY');
+      await user.selectOptions(screen.getByRole('combobox', { name: 'Repeat frequency' }), 'MONTHLY');
       
       await waitFor(() => {
         expect(mockOnChange).toHaveBeenCalledWith(
@@ -253,7 +253,7 @@ describe('RecurringForm Component', () => {
       
       const frequencies = ['DAILY', 'WEEKLY', 'MONTHLY'];
       for (const freq of frequencies) {
-        await user.selectOptions(screen.getByRole('combobox'), freq);
+        await user.selectOptions(screen.getByRole('combobox', { name: 'Repeat frequency' }), freq);
       }
       
       const end = performance.now();

@@ -1,0 +1,13 @@
+CREATE VIRTUAL TABLE native_search_index USING fts5(title,description,entity_type UNINDEXED,entity_id UNINDEXED,date UNINDEXED,category_id UNINDEXED,priority UNINDEXED,status UNINDEXED,tokenize='unicode61 remove_diacritics 2');
+INSERT INTO native_search_index SELECT title,coalesce(description,''),'TASK',id,due_date,category_id,priority,status FROM tasks;
+CREATE TRIGGER native_fts_tasks_insert AFTER INSERT ON tasks BEGIN INSERT INTO native_search_index VALUES(NEW.title,coalesce(NEW.description,''),'TASK',NEW.id,NEW.due_date,NEW.category_id,NEW.priority,NEW.status); END;
+CREATE TRIGGER native_fts_tasks_update AFTER UPDATE ON tasks BEGIN DELETE FROM native_search_index WHERE entity_type='TASK' AND entity_id=OLD.id; INSERT INTO native_search_index VALUES(NEW.title,coalesce(NEW.description,''),'TASK',NEW.id,NEW.due_date,NEW.category_id,NEW.priority,NEW.status); END;
+CREATE TRIGGER native_fts_tasks_delete AFTER DELETE ON tasks BEGIN DELETE FROM native_search_index WHERE entity_type='TASK' AND entity_id=OLD.id; END;
+INSERT INTO native_search_index SELECT title,coalesce(description,''),'EVENT',id,start_time,category_id,priority,NULL FROM events;
+CREATE TRIGGER native_fts_events_insert AFTER INSERT ON events BEGIN INSERT INTO native_search_index VALUES(NEW.title,coalesce(NEW.description,''),'EVENT',NEW.id,NEW.start_time,NEW.category_id,NEW.priority,NULL); END;
+CREATE TRIGGER native_fts_events_update AFTER UPDATE ON events BEGIN DELETE FROM native_search_index WHERE entity_type='EVENT' AND entity_id=OLD.id; INSERT INTO native_search_index VALUES(NEW.title,coalesce(NEW.description,''),'EVENT',NEW.id,NEW.start_time,NEW.category_id,NEW.priority,NULL); END;
+CREATE TRIGGER native_fts_events_delete AFTER DELETE ON events BEGIN DELETE FROM native_search_index WHERE entity_type='EVENT' AND entity_id=OLD.id; END;
+INSERT INTO native_search_index SELECT title,coalesce(content,''),'NOTE',id,created_at,NULL,NULL,NULL FROM notes;
+CREATE TRIGGER native_fts_notes_insert AFTER INSERT ON notes BEGIN INSERT INTO native_search_index VALUES(NEW.title,coalesce(NEW.content,''),'NOTE',NEW.id,NEW.created_at,NULL,NULL,NULL); END;
+CREATE TRIGGER native_fts_notes_update AFTER UPDATE ON notes BEGIN DELETE FROM native_search_index WHERE entity_type='NOTE' AND entity_id=OLD.id; INSERT INTO native_search_index VALUES(NEW.title,coalesce(NEW.content,''),'NOTE',NEW.id,NEW.created_at,NULL,NULL,NULL); END;
+CREATE TRIGGER native_fts_notes_delete AFTER DELETE ON notes BEGIN DELETE FROM native_search_index WHERE entity_type='NOTE' AND entity_id=OLD.id; END;

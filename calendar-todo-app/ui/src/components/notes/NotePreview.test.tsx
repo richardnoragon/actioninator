@@ -97,7 +97,7 @@ describe('NotePreview Component', () => {
       const headerNote = { ...mockNote, content: '# H1 Header\n## H2 Header\n### H3 Header' };
       render(<NotePreview note={headerNote} onClose={mockOnClose} />);
 
-      expect(screen.getByTestId('markdown-content')).toHaveTextContent('# H1 Header\n## H2 Header\n### H3 Header');
+      expect(screen.getByTestId('markdown-content')).toHaveTextContent('# H1 Header ## H2 Header ### H3 Header');
     });
 
     it('should render markdown formatting (bold, italic, lists)', () => {
@@ -350,6 +350,7 @@ describe('NotePreview Component', () => {
       await user.click(screen.getByRole('button', { name: 'Edit' }));
 
       expect(failingOnEdit).toHaveBeenCalled();
+      expect(screen.getByRole('alert')).toHaveTextContent('Could not open this action');
       consoleError.mockRestore();
     });
   });

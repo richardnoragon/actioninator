@@ -115,7 +115,7 @@ describe('CalendarControls Component', () => {
       expect(viewControls).toHaveClass('view-controls');
       
       const currentDate = screen.getByText('Jan 15, 2024');
-      expect(currentDate.parentElement).toHaveClass('current-date');
+      expect(currentDate).toHaveClass('current-date');
     });
   });
 
@@ -155,14 +155,14 @@ describe('CalendarControls Component', () => {
         });
       });
 
-      it('should navigate to previous day in list view', async () => {
+      it('should navigate to previous week in list view', async () => {
         renderWithProvider();
         
         await user.click(screen.getByRole('button', { name: /agenda/i }));
         await user.click(screen.getByRole('button', { name: /previous/i }));
         
         await waitFor(() => {
-          expect(mockAddDays).toHaveBeenCalledWith(expect.any(Date), -1);
+          expect(mockAddWeeks).toHaveBeenCalledWith(expect.any(Date), -1);
         });
       });
 

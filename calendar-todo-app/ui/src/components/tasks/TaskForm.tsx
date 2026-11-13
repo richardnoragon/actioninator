@@ -21,13 +21,16 @@ export const TaskForm: React.FC<TaskFormProps> = ({
     ...task,
   });
 
+  const [submitError,setSubmitError] = useState('');
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    await onSubmit(formData);
+    setSubmitError('');
+    try {await onSubmit(formData);} catch {setSubmitError('Could not save the task. Your draft is retained; please retry.');}
   };
 
   return (
-    <form onSubmit={handleSubmit} className="task-form">
+    <form onSubmit={handleSubmit} className="task-form" aria-label="Task">
+      {submitError && <p role="alert">{submitError}</p>}
       <div className="form-group">
         <label htmlFor="title">Title *</label>
         <input

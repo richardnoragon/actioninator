@@ -1,4 +1,7 @@
 import React, { FormEvent, useEffect, useMemo, useRef, useState } from "react";
+const TaskReminder = React.lazy(() => import('../reminders/ReminderManager').then(m => ({default:m.ReminderManager})));
+const TaskTimer = React.lazy(() => import('../timetracking/TimerManager').then(m => ({default:m.TimerManager})));
+const TaskNotes = React.lazy(() => import('../notes/NotesList').then(m => ({default:m.NotesList})));
 import {
   Action,
   Board,
@@ -271,6 +274,7 @@ export default function TaskWorkspace({
               </button>
             </fieldset>
           </form>
+
         </Modal>
       );
     }
@@ -283,6 +287,7 @@ export default function TaskWorkspace({
     initialDue?: string,
   ) {
     function Form() {
+      const [showNotes,setShowNotes] = useState(false);
       const [title, setTitle] = useState(t?.title || ""),
         [description, setDescription] = useState(t?.description || ""),
         [due, setDue] = useState(t?.due_date?.slice(0, 10) || initialDue || "");
@@ -354,6 +359,8 @@ export default function TaskWorkspace({
               </button>
             </fieldset>
           </form>
+          {t && <><button type="button" onClick={() => setShowNotes(value => !value)} aria-expanded={showNotes}>Notes, reminder and timer</button>
+            {showNotes && <React.Suspense fallback={<p>Loading notes...</p>}><TaskNotes entityType="task" entityId={t.id} /><TaskReminder itemType="TASK" itemId={t.id} showNotifications={false} /><TaskTimer itemType="TASK" itemId={t.id} /></React.Suspense>}</>}
         </Modal>
       );
     }

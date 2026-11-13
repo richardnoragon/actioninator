@@ -2,7 +2,7 @@ import '@testing-library/jest-dom';
 import 'jest-axe/extend-expect';
 
 // Simple and effective Tauri API mocks
-const mockResponses: Record<string, any> = {
+const mockDefaultResponses: Record<string, any> = {
   // Category service mocks
   get_categories: [],
   create_category: 1,
@@ -88,39 +88,43 @@ const mockResponses: Record<string, any> = {
   get_pending_reminders: [],
 };
 
-const mockInvoke = jest.fn().mockImplementation((command: string) => {
-  if (Object.hasOwn(mockResponses, command)) {
-    return Promise.resolve(mockResponses[command]);
-  }
-  return Promise.resolve(null);
-});
+let mockResponses: Record<string, unknown> = {};
+const mockErrors = new Map<string, string>();
+const mockImplementation = (command: string) => mockErrors.has(command)
+  ? Promise.reject(new Error(mockErrors.get(command)))
+  : Promise.resolve(mockResponses[command]);
+const mockInvoke = jest.fn(mockImplementation);
 
-// Mock the Tauri API
-jest.mock('@tauri-apps/api/tauri', () => ({
-  invoke: mockInvoke
-}));
+jest.mock('@tauri-apps/api/tauri', () => ({ invoke: mockInvoke }));
 
-// Global test utilities
 (globalThis as any).mockTauriInvoke = mockInvoke;
-(globalThis as any).setMockResponse = (command: string, response: any) => {
+(globalThis as any).setMockResponse = (command: string, response: unknown) => {
   mockResponses[command] = response;
+  mockErrors.delete(command);
 };
 (globalThis as any).setMockError = (command: string, error: string) => {
-  mockInvoke.mockImplementation((cmd: string) => {
-    if (cmd === command) {
-      return Promise.reject(new Error(error));
-    }
-    return Promise.resolve(mockResponses[cmd] || null);
-  });
+  mockErrors.set(command, error);
 };
 (globalThis as any).resetMocks = () => {
-  mockInvoke.mockClear();
-  mockInvoke.mockImplementation((command: string) => {
-    return Promise.resolve(mockResponses[command] || null);
-  });
+  mockErrors.clear();
+  mockResponses = Object.fromEntries(Object.entries(mockDefaultResponses).map(([command, value]) =>
+    [command, Array.isArray(value) ? [...value] : value]));
+  mockInvoke.mockReset().mockImplementation(mockImplementation);
 };
 
 // Reset mocks before each test
 beforeEach(() => {
   (globalThis as any).resetMocks();
 });
+
+// jsdom lacks Blob.text(); use its real FileReader to preserve file contents.
+if (!Blob.prototype.text) {
+  Blob.prototype.text = function () {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(String(reader.result));
+      reader.onerror = () => reject(reader.error);
+      reader.readAsText(this);
+    });
+  };
+}

@@ -292,15 +292,13 @@ describe('EventForm Component', () => {
       
       await user.type(screen.getByLabelText(/title/i), 'Error Test');
       
-      try {
-        await user.click(screen.getByRole('button', { name: /create/i }));
-        await waitFor(() => {
-          expect(mockOnSubmit).toHaveBeenCalled();
-        });
-      } catch (error) {
-        // Expected error handling
-        expect(error).toBeDefined();
-      }
+      await user.click(screen.getByRole('button', { name: /create/i }));
+      expect(await screen.findByRole('alert')).toHaveTextContent('Could not save the event');
+      expect(screen.getByLabelText(/title/i)).toHaveValue('Error Test');
+      mockOnSubmit.mockResolvedValue(undefined);
+      await user.click(screen.getByRole('button', { name: /create/i }));
+      await waitFor(() => expect(screen.queryByRole('alert')).not.toBeInTheDocument());
+      expect(mockOnSubmit).toHaveBeenCalledTimes(2);
 
       consoleError.mockRestore();
     });

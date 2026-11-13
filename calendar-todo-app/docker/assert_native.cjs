@@ -32,5 +32,5 @@ assert(
 assert.equal(alpha.done, 1);
 assert.equal(beta.done, 0);
 console.log(
-  "PASS: real native UI created projects/task, added mapped membership, and preserved independent project statuses",
+  "PASS: native UI preserved independent project statuses; recurrence, notes/search, imports, participants, timers, reminders and feed IPC checks reached the final marker",
 );

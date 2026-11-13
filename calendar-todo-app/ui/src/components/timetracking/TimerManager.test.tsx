@@ -1,4 +1,4 @@
-import { act, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { TimeEntry } from '../../services/timeTrackingService';
 import { timeTrackingService } from '../../services/timeTrackingService';
@@ -9,7 +9,11 @@ jest.mock('../../services/timeTrackingService');
 const mockTimeTrackingService = timeTrackingService as jest.Mocked<typeof timeTrackingService>;
 
 // Mock setInterval and clearInterval
-jest.useFakeTimers();
+async function renderReady(ui: Parameters<typeof render>[0]) {
+  let result!: ReturnType<typeof render>;
+  await act(async () => { result = render(ui); });
+  return result;
+}
 
 describe('TimerManager', () => {
   const mockActiveTimer: TimeEntry = {
@@ -25,26 +29,27 @@ describe('TimerManager', () => {
     id: 2,
     item_type: 'TASK',
     item_id: 200,
-    start_time: '2024-01-01T14:00:00Z',
+    start_time: '2024-01-01T12:05:00Z',
     timer_type: 'POMODORO',
     created_at: '2024-01-01T14:00:00Z'
   };
 
   beforeEach(() => {
+    jest.useFakeTimers();
     jest.clearAllMocks();
     mockTimeTrackingService.getActiveTimer.mockResolvedValue(null);
     mockTimeTrackingService.startTimer.mockResolvedValue(1);
     mockTimeTrackingService.stopTimer.mockResolvedValue();
     
     // Mock Date.now for predictable elapsed time calculations
-    jest.spyOn(Date, 'now').mockReturnValue(new Date('2024-01-01T12:05:00Z').getTime());
+    jest.setSystemTime(new Date('2024-01-01T12:05:00Z'));
   });
 
   afterEach(() => {
-    jest.runOnlyPendingTimers();
-    jest.useRealTimers();
-    jest.useFakeTimers();
+    cleanup();
+    jest.clearAllTimers();
     jest.restoreAllMocks();
+    jest.useRealTimers();
   });
 
   describe('Component Rendering', () => {
@@ -59,7 +64,7 @@ describe('TimerManager', () => {
     test('loads active timer on mount', async () => {
       mockTimeTrackingService.getActiveTimer.mockResolvedValue(mockActiveTimer);
       
-      render(<TimerManager />);
+      await renderReady(<TimerManager />);
       
       await waitFor(() => {
         expect(mockTimeTrackingService.getActiveTimer).toHaveBeenCalled();
@@ -69,7 +74,7 @@ describe('TimerManager', () => {
     test('displays elapsed time when active timer exists', async () => {
       mockTimeTrackingService.getActiveTimer.mockResolvedValue(mockActiveTimer);
       
-      render(<TimerManager />);
+      await renderReady(<TimerManager />);
       
       await waitFor(() => {
         // Timer started at 12:00:00, current time is 12:05:00 (5 minutes = 300 seconds)
@@ -91,8 +96,8 @@ describe('TimerManager', () => {
     });
 
     test('displays pomodoro info when pomodoro timer is selected', async () => {
-      const user = userEvent.setup();
-      render(<TimerManager />);
+      const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
+      await renderReady(<TimerManager />);
       
       const select = screen.getByDisplayValue('Manual Timer');
       await user.selectOptions(select, 'POMODORO');
@@ -104,7 +109,7 @@ describe('TimerManager', () => {
     test('disables timer type selection when timer is active', async () => {
       mockTimeTrackingService.getActiveTimer.mockResolvedValue(mockActiveTimer);
       
-      render(<TimerManager />);
+      await renderReady(<TimerManager />);
       
       await waitFor(() => {
         const select = screen.getByDisplayValue('Manual Timer');
@@ -115,10 +120,10 @@ describe('TimerManager', () => {
 
   describe('Timer Operations', () => {
     test('starts manual timer', async () => {
-      const user = userEvent.setup();
+      const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
       const mockOnTimerUpdate = jest.fn();
       
-      render(<TimerManager itemType="TASK" itemId={100} onTimerUpdate={mockOnTimerUpdate} />);
+      await renderReady(<TimerManager itemType="TASK" itemId={100} onTimerUpdate={mockOnTimerUpdate} />);
       
       const startButton = screen.getByText('Start');
       await user.click(startButton);
@@ -135,9 +140,9 @@ describe('TimerManager', () => {
     });
 
     test('starts timer with default MANUAL item type when no props provided', async () => {
-      const user = userEvent.setup();
+      const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
       
-      render(<TimerManager />);
+      await renderReady(<TimerManager />);
       
       const startButton = screen.getByText('Start');
       await user.click(startButton);
@@ -153,11 +158,11 @@ describe('TimerManager', () => {
     });
 
     test('stops active timer', async () => {
-      const user = userEvent.setup();
+      const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
       const mockOnTimerUpdate = jest.fn();
       mockTimeTrackingService.getActiveTimer.mockResolvedValue(mockActiveTimer);
       
-      render(<TimerManager onTimerUpdate={mockOnTimerUpdate} />);
+      await renderReady(<TimerManager onTimerUpdate={mockOnTimerUpdate} />);
       
       await waitFor(() => {
         expect(screen.getByText('Stop')).toBeInTheDocument();
@@ -173,9 +178,9 @@ describe('TimerManager', () => {
     });
 
     test('starts pomodoro timer', async () => {
-      const user = userEvent.setup();
+      const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
       
-      render(<TimerManager itemType="TASK" itemId={200} />);
+      await renderReady(<TimerManager itemType="TASK" itemId={200} />);
       
       // Switch to pomodoro mode
       const select = screen.getByDisplayValue('Manual Timer');
@@ -195,9 +200,9 @@ describe('TimerManager', () => {
     });
 
     test('starts countdown timer', async () => {
-      const user = userEvent.setup();
+      const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
       
-      render(<TimerManager itemType="EVENT" itemId={300} />);
+      await renderReady(<TimerManager itemType="EVENT" itemId={300} />);
       
       // Switch to countdown mode
       const select = screen.getByDisplayValue('Manual Timer');
@@ -217,7 +222,7 @@ describe('TimerManager', () => {
     });
 
     test('does not stop timer when no active timer ID', async () => {
-      const user = userEvent.setup();
+      const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
       // Set up state where there's an active timer but no ID (edge case)
       mockTimeTrackingService.getActiveTimer.mockResolvedValue({
         item_type: 'MANUAL',
@@ -225,7 +230,7 @@ describe('TimerManager', () => {
         timer_type: 'MANUAL'
       });
       
-      render(<TimerManager />);
+      await renderReady(<TimerManager />);
       
       await waitFor(() => {
         expect(screen.getByText('Stop')).toBeInTheDocument();
@@ -258,7 +263,7 @@ describe('TimerManager', () => {
           start_time: startTime
         });
 
-        const { unmount } = render(<TimerManager />);
+        const { unmount } = await renderReady(<TimerManager />);
         
         await waitFor(() => {
           expect(screen.getByText(testCase.expected)).toBeInTheDocument();
@@ -271,7 +276,7 @@ describe('TimerManager', () => {
     test('updates elapsed time every second', async () => {
       mockTimeTrackingService.getActiveTimer.mockResolvedValue(mockActiveTimer);
       
-      render(<TimerManager />);
+      await renderReady(<TimerManager />);
       
       await waitFor(() => {
         expect(screen.getByText('00:05:00')).toBeInTheDocument();
@@ -293,9 +298,9 @@ describe('TimerManager', () => {
     });
 
     test('resets elapsed time when timer starts', async () => {
-      const user = userEvent.setup();
+      const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
       
-      render(<TimerManager />);
+      await renderReady(<TimerManager />);
       
       // Initially shows 00:00:00
       expect(screen.getByText('00:00:00')).toBeInTheDocument();
@@ -310,10 +315,10 @@ describe('TimerManager', () => {
     });
 
     test('resets elapsed time when timer stops', async () => {
-      const user = userEvent.setup();
+      const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
       mockTimeTrackingService.getActiveTimer.mockResolvedValue(mockActiveTimer);
       
-      render(<TimerManager />);
+      await renderReady(<TimerManager />);
       
       await waitFor(() => {
         expect(screen.getByText('00:05:00')).toBeInTheDocument();
@@ -330,9 +335,9 @@ describe('TimerManager', () => {
 
   describe('Pomodoro Timer Functionality', () => {
     test('displays correct pomodoro state information', async () => {
-      const user = userEvent.setup();
+      const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
       
-      render(<TimerManager />);
+      await renderReady(<TimerManager />);
       
       const select = screen.getByDisplayValue('Manual Timer');
       await user.selectOptions(select, 'POMODORO');
@@ -342,14 +347,10 @@ describe('TimerManager', () => {
     });
 
     test('handles pomodoro work session completion', async () => {
-      const user = userEvent.setup();
+      const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
       mockTimeTrackingService.getActiveTimer.mockResolvedValue(mockPomodoroTimer);
       
-      render(<TimerManager />);
-      
-      // Switch to pomodoro and start
-      const select = screen.getByDisplayValue('Manual Timer');
-      await user.selectOptions(select, 'POMODORO');
+      await renderReady(<TimerManager />);
       
       await waitFor(() => {
         expect(screen.getByText('Work Time')).toBeInTheDocument();
@@ -367,9 +368,9 @@ describe('TimerManager', () => {
     });
 
     test('handles pomodoro break completion', async () => {
-      const user = userEvent.setup();
+      const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
       
-      render(<TimerManager />);
+      await renderReady(<TimerManager />);
       
       const select = screen.getByDisplayValue('Manual Timer');
       await user.selectOptions(select, 'POMODORO');
@@ -383,9 +384,9 @@ describe('TimerManager', () => {
     });
 
     test('calculates pomodoro number correctly', async () => {
-      const user = userEvent.setup();
+      const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
       
-      render(<TimerManager />);
+      await renderReady(<TimerManager />);
       
       const select = screen.getByDisplayValue('Manual Timer');
       await user.selectOptions(select, 'POMODORO');
@@ -397,7 +398,7 @@ describe('TimerManager', () => {
     test('stops current timer when pomodoro state changes', async () => {
       mockTimeTrackingService.getActiveTimer.mockResolvedValue(mockPomodoroTimer);
       
-      render(<TimerManager />);
+      await renderReady(<TimerManager />);
       
       await waitFor(() => {
         expect(screen.getByText('Stop')).toBeInTheDocument();
@@ -419,7 +420,7 @@ describe('TimerManager', () => {
       mockTimeTrackingService.getActiveTimer.mockRejectedValue(new Error('Failed to load'));
       const consoleSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
       
-      render(<TimerManager />);
+      await renderReady(<TimerManager />);
       
       await waitFor(() => {
         expect(consoleSpy).toHaveBeenCalledWith('Failed to load active timer:', expect.any(Error));
@@ -429,11 +430,11 @@ describe('TimerManager', () => {
     });
 
     test('handles timer start errors', async () => {
-      const user = userEvent.setup();
+      const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
       mockTimeTrackingService.startTimer.mockRejectedValue(new Error('Start failed'));
       const consoleSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
       
-      render(<TimerManager />);
+      await renderReady(<TimerManager />);
       
       const startButton = screen.getByText('Start');
       await user.click(startButton);
@@ -446,12 +447,12 @@ describe('TimerManager', () => {
     });
 
     test('handles timer stop errors', async () => {
-      const user = userEvent.setup();
+      const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
       mockTimeTrackingService.getActiveTimer.mockResolvedValue(mockActiveTimer);
       mockTimeTrackingService.stopTimer.mockRejectedValue(new Error('Stop failed'));
       const consoleSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
       
-      render(<TimerManager />);
+      await renderReady(<TimerManager />);
       
       await waitFor(() => {
         expect(screen.getByText('Stop')).toBeInTheDocument();
@@ -469,10 +470,12 @@ describe('TimerManager', () => {
   });
 
   describe('Timer State Management', () => {
-    test('clears timer interval when component unmounts', () => {
+    test('clears timer interval when component unmounts', async () => {
       const clearIntervalSpy = jest.spyOn(global, 'clearInterval');
       
-      const { unmount } = render(<TimerManager />);
+      mockTimeTrackingService.getActiveTimer.mockResolvedValue(mockActiveTimer);
+      const { unmount } = await renderReady(<TimerManager />);
+      expect(screen.getByText('Stop')).toBeInTheDocument();
       unmount();
       
       expect(clearIntervalSpy).toHaveBeenCalled();
@@ -493,9 +496,9 @@ describe('TimerManager', () => {
     });
 
     test('preserves timer type selection when not active', async () => {
-      const user = userEvent.setup();
+      const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
       
-      render(<TimerManager />);
+      await renderReady(<TimerManager />);
       
       const select = screen.getByDisplayValue('Manual Timer');
       await user.selectOptions(select, 'COUNTDOWN');
@@ -516,9 +519,9 @@ describe('TimerManager', () => {
     });
 
     test('handles missing onTimerUpdate callback gracefully', async () => {
-      const user = userEvent.setup();
+      const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
       
-      render(<TimerManager />);
+      await renderReady(<TimerManager />);
       
       const startButton = screen.getByText('Start');
       await user.click(startButton);
@@ -532,9 +535,9 @@ describe('TimerManager', () => {
 
   describe('Timer Configuration', () => {
     test('accepts different item types', async () => {
-      const user = userEvent.setup();
+      const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
       
-      const { rerender } = render(<TimerManager itemType="EVENT" itemId={100} />);
+      const { rerender } = await renderReady(<TimerManager itemType="EVENT" itemId={100} />);
       
       let startButton = screen.getByText('Start');
       await user.click(startButton);
@@ -548,6 +551,8 @@ describe('TimerManager', () => {
         );
       });
       
+      // Stop the active timer before starting another item.
+      await user.click(await screen.findByText('Stop'));
       // Test CATEGORY type
       rerender(<TimerManager itemType="CATEGORY" itemId={200} />);
       
@@ -565,9 +570,9 @@ describe('TimerManager', () => {
     });
 
     test('handles undefined itemId correctly', async () => {
-      const user = userEvent.setup();
+      const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
       
-      render(<TimerManager itemType="MANUAL" />);
+      await renderReady(<TimerManager itemType="MANUAL" />);
       
       const startButton = screen.getByText('Start');
       await user.click(startButton);
@@ -603,9 +608,9 @@ describe('TimerManager', () => {
     });
 
     test('pomodoro information is clearly displayed', async () => {
-      const user = userEvent.setup();
+      const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
       
-      render(<TimerManager />);
+      await renderReady(<TimerManager />);
       
       const select = screen.getByDisplayValue('Manual Timer');
       await user.selectOptions(select, 'POMODORO');
@@ -613,5 +618,44 @@ describe('TimerManager', () => {
       expect(screen.getByText('Work Time')).toBeInTheDocument();
       expect(screen.getByText('Pomodoro #1')).toBeInTheDocument();
     });
+  });
+});
+describe('Pomodoro cycle regressions', () => {
+  beforeEach(() => {
+    jest.useFakeTimers({ now: new Date('2024-01-01T12:00:00Z') });
+    jest.clearAllMocks();
+    mockTimeTrackingService.getActiveTimer.mockResolvedValue({
+      id: 42, item_type: 'TASK', item_id: 99, timer_type: 'POMODORO', start_time: new Date().toISOString(),
+    });
+    mockTimeTrackingService.startTimer.mockResolvedValue(43);
+    mockTimeTrackingService.stopTimer.mockResolvedValue();
+  });
+  afterEach(() => { cleanup(); jest.clearAllTimers(); jest.restoreAllMocks(); jest.useRealTimers(); });
+
+  test('restores timer type and completes four work sessions and a long break', async () => {
+    await renderReady(<TimerManager />);
+    expect(screen.getByDisplayValue('Pomodoro Timer')).toBeDisabled();
+    for (let session = 1; session <= 4; session++) {
+      await act(async () => { jest.advanceTimersByTime(25 * 60 * 1000); });
+      expect(screen.getByText(session === 4 ? 'Long Break' : 'Break Time')).toBeInTheDocument();
+      expect(mockTimeTrackingService.startTimer).toHaveBeenLastCalledWith(expect.objectContaining({
+        item_type: 'TASK', item_id: 99, timer_type: 'POMODORO',
+      }));
+      await act(async () => { jest.advanceTimersByTime((session === 4 ? 15 : 5) * 60 * 1000); });
+      expect(screen.getByText('Work Time')).toBeInTheDocument();
+    }
+    expect(mockTimeTrackingService.stopTimer).toHaveBeenCalledTimes(8);
+    expect(mockTimeTrackingService.startTimer).toHaveBeenCalledTimes(8);
+    expect(screen.getByText('Pomodoro #2')).toBeInTheDocument();
+  });
+
+  test('does not start a break when persisting the completed session fails', async () => {
+    jest.spyOn(console, 'error').mockImplementation(() => {});
+    mockTimeTrackingService.stopTimer.mockRejectedValue(new Error('database locked'));
+    await renderReady(<TimerManager />);
+    await act(async () => { jest.advanceTimersByTime(25 * 60 * 1000); });
+    expect(mockTimeTrackingService.startTimer).not.toHaveBeenCalled();
+    expect(screen.getByText('Stop')).toBeInTheDocument();
+    expect(screen.getByText('Work Time')).toBeInTheDocument();
   });
 });

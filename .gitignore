@@ -58,3 +58,6 @@ Cargo.lock
 !calendar-todo-app/core/Cargo.lock
 !calendar-todo-app/src-tauri/Cargo.lock
 !calendar-todo-app/ui/package-lock.json
+
+# Locally generated development previews
+/releases/

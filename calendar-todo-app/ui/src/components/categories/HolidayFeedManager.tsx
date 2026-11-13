@@ -6,18 +6,20 @@ interface HolidayFeedFormProps {
   feed?: HolidayFeed;
   onSubmit: (feed: HolidayFeed) => Promise<void>;
   onCancel: () => void;
+  busy?: boolean;
 }
 
-const HolidayFeedForm: React.FC<HolidayFeedFormProps> = ({ feed, onSubmit, onCancel }) => {
+const HolidayFeedForm: React.FC<HolidayFeedFormProps> = ({ feed, onSubmit, onCancel, busy }) => {
   const [formData, setFormData] = useState<HolidayFeed>({
     name: feed?.name || '',
     url: feed?.url || '',
-    is_visible: feed?.is_visible ?? true
+    is_visible: feed?.is_visible ?? true,
+    ...feed
   });
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    await onSubmit(formData);
+    if (!busy) await onSubmit(formData);
   };
 
   return (
@@ -57,46 +59,61 @@ const HolidayFeedForm: React.FC<HolidayFeedFormProps> = ({ feed, onSubmit, onCan
       </div>
 
       <div className="form-actions">
-        <button type="submit">{feed ? 'Update' : 'Add'} Feed</button>
-        <button type="button" onClick={onCancel}>Cancel</button>
+        <button type="submit" disabled={busy}>{feed ? 'Update' : 'Add'} Feed</button>
+        <button type="button" disabled={busy} onClick={onCancel}>Cancel</button>
       </div>
     </form>
   );
 };
 
 export const HolidayFeedManager: React.FC = () => {
+  const pending = React.useRef(false);
+  const syncing = React.useRef(new Set<number>());
+  const loadVersion = React.useRef(0);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
   const [feeds, setFeeds] = useState<HolidayFeed[]>([]);
   const [selectedFeed, setSelectedFeed] = useState<HolidayFeed | null>(null);
   const [showForm, setShowForm] = useState(false);
   const [syncStatus, setSyncStatus] = useState<{ [key: number]: boolean }>({});
 
   useEffect(() => {
-    loadFeeds();
+    void loadFeeds();
+    return () => { loadVersion.current += 1; };
   }, []);
 
   const loadFeeds = async () => {
+    const version = ++loadVersion.current;
     try {
       const loadedFeeds = await holidayFeedService.getHolidayFeeds();
-      setFeeds(loadedFeeds);
+      if (version === loadVersion.current) setFeeds(loadedFeeds);
     } catch (error) {
       console.error('Failed to load holiday feeds:', error);
+      if (version === loadVersion.current) setError('Could not refresh feeds. Saved changes are retained.');
     }
   };
 
   const handleCreateFeed = async (feed: HolidayFeed) => {
+    if (pending.current) return;
+    pending.current = true; setBusy(true); setError('');
     try {
       const feedId = await holidayFeedService.createHolidayFeed(feed);
+      setFeeds(previous => [...previous, { ...feed, id: feedId }]);
       await handleSyncFeed(feedId);
       await loadFeeds();
       setShowForm(false);
     } catch (error) {
       console.error('Failed to create holiday feed:', error);
-    }
+      setError('Could not save the feed. Your changes are retained.');
+    } finally { pending.current = false; setBusy(false); }
   };
 
   const handleUpdateFeed = async (feed: HolidayFeed) => {
+    if (pending.current) return;
+    pending.current = true; setBusy(true); setError('');
     try {
       await holidayFeedService.updateHolidayFeed(feed);
+      setFeeds(previous => previous.map(item => item.id === feed.id ? feed : item));
       if (feed.id) {
         await handleSyncFeed(feed.id);
       }
@@ -105,7 +122,8 @@ export const HolidayFeedManager: React.FC = () => {
       setShowForm(false);
     } catch (error) {
       console.error('Failed to update holiday feed:', error);
-    }
+      setError('Could not save the feed. Your changes are retained.');
+    } finally { pending.current = false; setBusy(false); }
   };
 
   const handleDeleteFeed = async (id: number) => {
@@ -120,14 +138,20 @@ export const HolidayFeedManager: React.FC = () => {
   };
 
   const handleSyncFeed = async (id: number) => {
+    if (syncing.current.has(id)) return;
+    syncing.current.add(id);
+    setError('');
     try {
-      setSyncStatus({ ...syncStatus, [id]: true });
+      setSyncStatus(previous => ({ ...previous, [id]: true }));
       await holidayFeedService.syncHolidayFeed(id);
       await loadFeeds();
     } catch (error) {
       console.error('Failed to sync holiday feed:', error);
+      setError(`Could not sync the feed: ${String(error)}`);
+      await loadFeeds();
     } finally {
-      setSyncStatus({ ...syncStatus, [id]: false });
+      syncing.current.delete(id);
+      setSyncStatus(previous => ({ ...previous, [id]: false }));
     }
   };
 
@@ -138,16 +162,18 @@ export const HolidayFeedManager: React.FC = () => {
 
   return (
     <div className="category-manager">
+      {error && <p role="alert">{error} <button onClick={() => { setError(''); void loadFeeds(); }}>Retry refresh</button></p>}
       <div className="category-header">
         <h2>Holiday Calendars</h2>
         <div className="category-actions">
-          <button onClick={() => setShowForm(true)}>Add Holiday Calendar</button>
+          <button disabled={busy} onClick={() => { setSelectedFeed(null); setShowForm(true); }}>Add Holiday Calendar</button>
         </div>
       </div>
 
       {showForm && (
         <div className="modal">
           <HolidayFeedForm
+            busy={busy}
             feed={selectedFeed || undefined}
             onSubmit={selectedFeed ? handleUpdateFeed : handleCreateFeed}
             onCancel={() => {
@@ -183,7 +209,7 @@ export const HolidayFeedManager: React.FC = () => {
               >
                 {syncStatus[feed.id || 0] ? 'Syncing...' : 'Sync Now'}
               </button>
-              <button
+              <button disabled={busy}
                 onClick={() => {
                   setSelectedFeed(feed);
                   setShowForm(true);

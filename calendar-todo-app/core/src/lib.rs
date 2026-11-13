@@ -8,7 +8,15 @@ use std::{
     time::{Duration, SystemTime, UNIX_EPOCH},
 };
 
+pub mod activity_commands;
 mod calendar;
+pub mod calendar_series;
+pub mod content_commands;
+pub mod feed_commands;
+pub mod participant_commands;
+pub mod reminder_commands;
+pub mod reminder_store;
+pub mod search_store;
 
 const BASE: &str = include_str!("../../migrations/001_initial_schema.sql");
 const INDEXES: &str = include_str!("../../migrations/003_query_optimization_indexes.sql");
@@ -131,7 +139,7 @@ impl Database {
                 [],
                 |r| r.get(0),
             )?;
-            if newest > 4 {
+            if newest > 9 {
                 return Err(fail(
                     "UNSUPPORTED_SCHEMA",
                     "Database is newer than this application",
@@ -171,6 +179,11 @@ impl Database {
                 }
                 check_integrity(&conn)?;
                 init_task_search(&conn)?;
+                calendar_series::migrate(&mut conn)?;
+                content_commands::migrate(&mut conn)?;
+                reminder_store::migrate(&mut conn)?;
+                search_store::migrate(&mut conn)?;
+                feed_commands::migrate(&mut conn)?;
                 return Ok(Self { conn });
             }
             return Err(fail(
@@ -285,6 +298,11 @@ impl Database {
         tx.commit()?;
         {
             init_task_search(&conn)?;
+            calendar_series::migrate(&mut conn)?;
+            content_commands::migrate(&mut conn)?;
+            reminder_store::migrate(&mut conn)?;
+            search_store::migrate(&mut conn)?;
+            feed_commands::migrate(&mut conn)?;
             Ok(Self { conn })
         }
     }

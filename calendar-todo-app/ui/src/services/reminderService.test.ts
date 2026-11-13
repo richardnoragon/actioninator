@@ -233,7 +233,7 @@ describe('Reminder Service', () => {
 
       await expect(reminderService.updateReminder(mockReminder))
         .resolves
-        .toBeNull();
+        .toBeUndefined();
     });
 
     it('should update reminder to dismissed status', async () => {
@@ -250,7 +250,7 @@ describe('Reminder Service', () => {
 
       await expect(reminderService.updateReminder(mockReminder))
         .resolves
-        .toBeNull();
+        .toBeUndefined();
     });
 
     it('should handle reminder not found error', async () => {
@@ -328,7 +328,7 @@ describe('Reminder Service', () => {
 
       await expect(reminderService.deleteReminder('EVENT', 1))
         .resolves
-        .toBeNull();
+        .toBeUndefined();
     });
 
     it('should delete reminder for task successfully', async () => {
@@ -336,7 +336,7 @@ describe('Reminder Service', () => {
 
       await expect(reminderService.deleteReminder('TASK', 2))
         .resolves
-        .toBeNull();
+        .toBeUndefined();
     });
 
     it('should handle reminder not found during deletion', async () => {
@@ -574,4 +574,11 @@ describe('Reminder Service', () => {
         .toThrow('Notification service temporarily unavailable');
     });
   });
+});
+it('dismisses only the supplied reminder occurrence and propagates stale-occurrence errors', async () => {
+  globalThis.resetMocks();
+  await reminderService.dismissReminder(4, '2026-01-01T12:00:00Z');
+  expect(globalThis.mockTauriInvoke).toHaveBeenCalledWith('dismiss_reminder', { id: 4, triggerTime: '2026-01-01T12:00:00Z' });
+  globalThis.setMockError('dismiss_reminder', 'Reminder changed');
+  await expect(reminderService.dismissReminder(4, '2026-01-01T12:00:00Z')).rejects.toThrow('Reminder changed');
 });

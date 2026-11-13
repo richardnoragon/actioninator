@@ -7,18 +7,17 @@ import {
   measureStartupPhase,
 } from "./services/startupMetrics";
 
-const Calendar = lazy(() => import("./components/calendar/Calendar"));
-const CalendarControls = lazy(
-  () => import("./components/calendar/CalendarControls"),
-);
+const CalendarWorkspace = lazy(() => import("./components/calendar/CalendarWorkspace"));
 const Search = lazy(() =>
   import("./components/search/Search").then((module) => ({
     default: module.Search,
   })),
 );
+const ReminderInbox = lazy(() => import('./components/reminders/ReminderManager').then(m => ({default:m.ReminderManager})));
+const Library = lazy(() => import('./components/library/Library'));
 const TaskWorkspace = lazy(() => import("./components/tasks/TaskWorkspace"));
 
-type View = "calendar" | "tasks" | "search";
+type View = "calendar" | "tasks" | "search" | "library";
 
 function App(): JSX.Element {
   const renderLoadingState = (message: string): JSX.Element => (
@@ -28,6 +27,8 @@ function App(): JSX.Element {
   );
 
   const [currentView, setCurrentView] = useState<View>("tasks");
+  const [focusDate,setFocusDate] = useState<string>();
+  const [focusNoteId,setFocusNoteId] = useState<number>();
   useEffect(() => {
     markStartupPhase("app_bootstrap_start");
     markStartupPhase("app_shell_rendered");
@@ -42,18 +43,20 @@ function App(): JSX.Element {
     if (currentView === "calendar") {
       return (
         <Suspense fallback={renderLoadingState("Loading calendar view...")}>
-          <>
-            <CalendarControls />
-            <Calendar />
-          </>
+          <CalendarWorkspace focusDate={focusDate} />
         </Suspense>
       );
     }
 
+    if (currentView === 'library') return <Suspense fallback={renderLoadingState('Loading library...')}><Library focusNoteId={focusNoteId} /></Suspense>;
     if (currentView === "search") {
       return (
         <Suspense fallback={renderLoadingState("Loading search view...")}>
-          <Search />
+          <Search onSelect={result => {
+            if(result.itemType === 'EVENT') {setFocusDate(result.date);setCurrentView('calendar');}
+            else if(result.itemType === 'NOTE') {setFocusNoteId(result.id);setCurrentView('library');}
+            else setCurrentView('tasks');
+          }} />
         </Suspense>
       );
     }
@@ -90,10 +93,12 @@ function App(): JSX.Element {
               >
                 Search
               </button>
+              <button className={currentView === 'library' ? 'active' : ''} onClick={() => setCurrentView('library')}>Library</button>
             </div>
           </div>
 
           {renderCurrentView()}
+          <Suspense fallback={null}><ReminderInbox /></Suspense>
         </div>
       </AssistanceProvider>
     </CalendarProvider>

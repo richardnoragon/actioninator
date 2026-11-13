@@ -1,8 +1,8 @@
 # Actioninator
 
 Actioninator is a local desktop calendar and task/project application built with
-Rust, SQLite, Tauri and React. The current delivery focuses on reliable task work:
-a task can belong to several projects and have an independent status in each one.
+Rust, SQLite, Tauri and React. A task can belong to several projects and have an
+independent status in each one. Calendar and Library share the same local database.
 
 ## Current capabilities
 
@@ -11,11 +11,25 @@ a task can belong to several projects and have an independent status in each one
 - Confirmed copy/select/create membership, safe column/project deletion and retry recovery.
 - Manual project status alongside calculated completion progress.
 - Task list, monthly task calendar, keyboard movement and offline persistence.
-- Calendar CRUD and shared search entry points on the real database connection.
+- Calendar navigation, retained-draft recovery, and transactional recurring series in named timezones.
+- Per-series clock-change and duration choices, month-end fallback, and individual occurrence changes.
+- Markdown notes linked to shared tasks/events, categories and repeatable JSON content transfer.
+- Persistent in-app reminder inbox, task/event/manual timers and time reports.
+- Participant management/CSV transfer and event links.
+- Indexed note/event search alongside project-aware task search.
+- Explicit-date/UTC holiday feeds with failed-sync preservation and visibility controls.
 
-Historical service modules for notes, recurrence, reminders, import/export and time
-tracking remain in the repository. Their presence does not establish current desktop
-integration or release certification. See [ROADMAP](ROADMAP.md) and [TESTING](TESTING.md).
+The overall completed-task Library summary is deferred pending a project-status decision.
+Historical modules under `calendar-todo-app/src` are not automatically active. See
+[ROADMAP](ROADMAP.md), [TESTING](TESTING.md) and the
+[integration record](docs/planning/calendar-integration-decisions.json) for scope and evidence.
+
+## Project identity
+
+Actioninator is the calendar/task application in this checkout. Coreinator is the separate
+Python/PyQt tools suite at [richardnoragon/coreinator](https://github.com/richardnoragon/coreinator).
+Open `actioninator.code-workspace` for this project. Historical internal package names and
+the existing SQLite location are retained for compatibility.
 
 ## Quick start on Linux with Docker
 

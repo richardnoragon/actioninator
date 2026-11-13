@@ -192,11 +192,11 @@ describe('HolidayFeedManager', () => {
       await user.click(updateButton);
       
       await waitFor(() => {
-        expect(mockHolidayFeedService.updateHolidayFeed).toHaveBeenCalledWith({
+        expect(mockHolidayFeedService.updateHolidayFeed).toHaveBeenCalledWith(expect.objectContaining({ id: 1,
           name: 'Updated US Holidays',
           url: 'https://example.com/us-holidays.ics',
           is_visible: true
-        });
+        }));
       });
     });
 

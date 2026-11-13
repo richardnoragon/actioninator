@@ -3,6 +3,7 @@ import { EventException } from '../../services/eventExceptionService';
 import type { Event } from '../../types/Event';
 
 interface ExceptionFormProps {
+  busy?: boolean;
   event: Event;
   date: string;
   onSubmit: (exception: EventException) => Promise<void>;
@@ -11,10 +12,11 @@ interface ExceptionFormProps {
 
 export const ExceptionForm = ({
   event,
+  busy = false,
   date,
   onSubmit,
   onCancel,
-}) => {
+}: ExceptionFormProps) => {
   const [formData, setFormData] = useState<EventException>({
     event_id: event.id!,
     original_date: date,
@@ -26,10 +28,18 @@ export const ExceptionForm = ({
     modified_location: event.location,
   });
 
+  const localValue = (value?: string) => {
+    if (!value) return '';
+    const date = new Date(value);
+    return `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,'0')}-${String(date.getDate()).padStart(2,'0')}T${String(date.getHours()).padStart(2,'0')}:${String(date.getMinutes()).padStart(2,'0')}`;
+  };
+  const [submitError, setSubmitError] = useState('');
   const [action, setAction] = useState<'modify' | 'cancel'>('modify');
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    setSubmitError('');
+    try {
     if (action === 'cancel') {
       await onSubmit({
         ...formData,
@@ -38,12 +48,18 @@ export const ExceptionForm = ({
     } else {
       await onSubmit(formData);
     }
+    } catch {
+      setSubmitError('Could not save the occurrence. Your draft is retained; please retry.');
+    }
   };
 
   return (
     <form onSubmit={handleSubmit} className="exception-form">
+      {submitError && <p role="alert">{submitError}</p>}
+      <fieldset disabled={busy} style={{ border: 0, padding: 0, margin: 0 }}>
       <h3>Modify Event Instance</h3>
-      <p>Date: {new Date(date).toLocaleDateString()}</p>
+      <p>Date: {date.length === 10 ? date : new Date(date).toLocaleDateString()}</p>
+      <p>Times below use your computer’s timezone: {Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC'}. The series keeps its own timezone.</p>
 
       <div className="form-group">
         <label>
@@ -90,7 +106,7 @@ export const ExceptionForm = ({
             <input
               type="datetime-local"
               id="modified_start_time"
-              value={(formData.modified_start_time || '').slice(0, 16)}
+              value={localValue(formData.modified_start_time)}
               onChange={(e) => setFormData({
                 ...formData,
                 modified_start_time: new Date(e.target.value).toISOString()
@@ -103,7 +119,7 @@ export const ExceptionForm = ({
             <input
               type="datetime-local"
               id="modified_end_time"
-              value={(formData.modified_end_time || '').slice(0, 16)}
+              value={localValue(formData.modified_end_time)}
               onChange={(e) => setFormData({
                 ...formData,
                 modified_end_time: new Date(e.target.value).toISOString()
@@ -131,6 +147,7 @@ export const ExceptionForm = ({
           Close
         </button>
       </div>
+      </fieldset>
     </form>
   );
 };

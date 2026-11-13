@@ -661,3 +661,11 @@ describe('Event Service', () => {
     });
   });
 });
+ it('saves an event and its rule in one native command', async () => {
+   global.resetMocks();
+   global.setMockResponse('save_calendar_event', 42);
+   const event = { title: 'Atomic', start_time: '2026-01-01T09:00:00Z', end_time: '2026-01-01T10:00:00Z' };
+   const rule = { frequency: 'DAILY' as const, interval: 1 };
+   expect(await eventService.saveEvent(event, rule)).toBe(42);
+   expect(global.mockTauriInvoke).toHaveBeenCalledWith('save_calendar_event', { event, rule });
+ });

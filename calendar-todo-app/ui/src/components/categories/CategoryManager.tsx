@@ -7,18 +7,20 @@ interface CategoryFormProps {
   category?: Category;
   onSubmit: (category: Category) => Promise<void>;
   onCancel: () => void;
+  busy?: boolean;
 }
 
-const CategoryForm: React.FC<CategoryFormProps> = ({ category, onSubmit, onCancel }) => {
+const CategoryForm: React.FC<CategoryFormProps> = ({ category, onSubmit, onCancel, busy }) => {
   const [formData, setFormData] = useState<Category>({
     name: category?.name || '',
     color: category?.color || '#808080',
-    symbol: category?.symbol || 'circle'
+    symbol: category?.symbol || 'circle',
+    ...category
   });
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    await onSubmit(formData);
+    if (!busy) await onSubmit(formData);
   };
 
   return (
@@ -75,61 +77,81 @@ const CategoryForm: React.FC<CategoryFormProps> = ({ category, onSubmit, onCance
       </div>
 
       <div className="form-actions">
-        <button type="submit">{category ? 'Update' : 'Create'}</button>
-        <button type="button" onClick={onCancel}>Cancel</button>
+        <button type="submit" disabled={busy}>{category ? 'Update' : 'Create'}</button>
+        <button type="button" disabled={busy} onClick={onCancel}>Cancel</button>
       </div>
     </form>
   );
 };
 
 export const CategoryManager: React.FC = () => {
+  const loadVersion = React.useRef(0);
+  const pending = React.useRef(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
   const [categories, setCategories] = useState<Category[]>([]);
   const [selectedCategory, setSelectedCategory] = useState<Category | null>(null);
   const [showForm, setShowForm] = useState(false);
   const [importError, setImportError] = useState<string | null>(null);
 
   useEffect(() => {
-    loadCategories();
+    void loadCategories();
+    return () => { loadVersion.current += 1; };
   }, []);
 
   const loadCategories = async () => {
+    const version = ++loadVersion.current;
+    setError('');
     try {
       const loadedCategories = await categoryService.getCategories();
-      setCategories(loadedCategories);
+      if (version === loadVersion.current) setCategories(loadedCategories);
     } catch (error) {
       console.error('Failed to load categories:', error);
+      if (version === loadVersion.current) setError('Could not refresh categories. Saved changes are retained.');
     }
   };
 
   const handleCreateCategory = async (category: Category) => {
+    if (pending.current) return;
+    pending.current = true; setBusy(true); setError('');
     try {
-      await categoryService.createCategory(category);
+      const id = await categoryService.createCategory(category);
+      setCategories(previous => [...previous, { ...category, id }]);
       await loadCategories();
       setShowForm(false);
     } catch (error) {
       console.error('Failed to create category:', error);
-    }
+      setError('Could not save the category. Your changes are retained.');
+    } finally { pending.current = false; setBusy(false); }
   };
 
   const handleUpdateCategory = async (category: Category) => {
+    if (pending.current) return;
+    pending.current = true; setBusy(true); setError('');
     try {
       await categoryService.updateCategory(category);
+      setCategories(previous => previous.map(item => item.id === category.id ? category : item));
       await loadCategories();
       setSelectedCategory(null);
       setShowForm(false);
     } catch (error) {
       console.error('Failed to update category:', error);
-    }
+      setError('Could not save the category. Your changes are retained.');
+    } finally { pending.current = false; setBusy(false); }
   };
 
   const handleDeleteCategory = async (id: number) => {
+    if (pending.current) return;
     if (window.confirm('Are you sure you want to delete this category?')) {
+      pending.current = true; setBusy(true); setError('');
       try {
         await categoryService.deleteCategory(id);
+        setCategories(previous => previous.filter(item => item.id !== id));
         await loadCategories();
       } catch (error) {
         console.error('Failed to delete category:', error);
-      }
+        setError('Could not delete the category. Please try again.');
+      } finally { pending.current = false; setBusy(false); }
     }
   };
 
@@ -169,10 +191,11 @@ export const CategoryManager: React.FC = () => {
 
   return (
     <div className="category-manager">
+      {error && <p role="alert">{error} <button onClick={() => void loadCategories()}>Retry</button></p>}
       <div className="category-header">
         <h2>Categories</h2>
         <div className="category-actions">
-          <button onClick={() => setShowForm(true)}>Create Category</button>
+          <button disabled={busy} onClick={() => { setSelectedCategory(null); setShowForm(true); }}>Create Category</button>
           <button onClick={handleExportCategories}>Export</button>
           <label className="import-button">
             Import
@@ -193,6 +216,7 @@ export const CategoryManager: React.FC = () => {
       {showForm && (
         <div className="modal">
           <CategoryForm
+            busy={busy}
             category={selectedCategory || undefined}
             onSubmit={selectedCategory ? handleUpdateCategory : handleCreateCategory}
             onCancel={() => {
@@ -216,7 +240,7 @@ export const CategoryManager: React.FC = () => {
             />
             <span className="category-name">{category.name}</span>
             <div className="category-item-actions">
-              <button
+              <button disabled={busy}
                 onClick={() => {
                   setSelectedCategory(category);
                   setShowForm(true);
@@ -224,7 +248,7 @@ export const CategoryManager: React.FC = () => {
               >
                 Edit
               </button>
-              <button onClick={() => category.id && handleDeleteCategory(category.id)}>
+              <button disabled={busy} onClick={() => category.id && handleDeleteCategory(category.id)}>
                 Delete
               </button>
             </div>

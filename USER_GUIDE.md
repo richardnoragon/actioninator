@@ -36,12 +36,60 @@ Search locates shared tasks, events and notes through the connected backend. Cal
 has registered event read/write commands. Advanced historical modules are not all
 certified in the current desktop runtime.
 
+## Calendar navigation and saving
+
+Open Calendar and choose Month, Week, Day or Agenda. Previous and Next move by the
+selected view's interval; Agenda moves one week. Today returns to the current date.
+Events load for the displayed date range, including adjacent dates in a month grid.
+
+If saving fails, the editor keeps your draft so you can retry. While saving, the form
+is disabled to avoid duplicate submissions. If the save succeeds but refreshing fails,
+the saved event stays visible and Retry loading events requests the range again.
+For a repeating event, choose a named series timezone (initially your computer's
+zone). Start and End are interpreted in that zone. Choose how nonexistent and repeated
+local times are handled, then choose elapsed duration or local start/end times. These
+choices are stored with the series. Monthly dates missing from a month use its last day;
+a January 31 series therefore uses February 28/29 and returns to March 31.
+
+Click a recurring occurrence to cancel or modify that occurrence. Its original identity
+is retained when it moves, so later edits address the same occurrence. Occurrence edits
+show times in your computer's timezone. Saving a series and its rule is one transaction;
+a failed save retains the editor draft.
+
+## Library, linked content and reminders
+
+Library contains Notes, Categories, Participants, Time tracking, Holiday feeds and
+Content transfer. Write notes in Markdown. Existing task details expose Notes, reminder
+and timer; these attach to the shared task, independently of project membership/status.
+Event and occurrence details expose notes, a single scheduled reminder, a timer and
+participant links. On recurring events, notes, timers and participants attach to the series
+identity rather than creating separate records per occurrence. Manage people in Library,
+then link or unlink them from the event.
+
+The in-app reminder inbox polls while Actioninator is running. Due reminders remain
+pending across restart until dismissed. A recurring event's reminder editor schedules
+one reminder; it does not automatically create a reminder for every occurrence. Task
+reminders let you choose an explicit time rather than infer a clock time from a due date.
+
+One timer runs at a time. Time tracking supports manual, task, event and category targets;
+Library displays the timer and reports. Timer changes do not change project statuses.
+The overall completed-task count in Library remains deferred.
+
+Search spans shared tasks, events and notes. Task status filters match explicit project
+memberships; notes/events use their content index. Selecting an event opens its calendar
+date, selecting a note opens Library, and selecting a task opens Tasks. Results are bounded
+to 200 in the UI; refine the domain or filters for more specific matches.
+
+Holiday feeds support explicit all-day dates and UTC event times. Recurring or named-zone
+ICS feeds are rejected with an error. A failed sync preserves previously imported events;
+hiding a feed changes its calendar visibility, and deleting it removes only its own events.
+
 ## Import and export
 
-The repository includes historical import/export implementations, but the task/project
-workspace has no certified import/export flow in this delivery. Do not promise CSV,
-ICS or database conversion based on source-file presence. Until a validated flow is
-available, retain verified database backups rather than editing SQLite tables manually.
+Content transfer exports notes/categories as JSON and adds validated imports, skipping
+identical content. It excludes task/event records, relationships, reminders and time entries.
+Participants support CSV transfer. Holiday feeds use the limited ICS subset described above.
+A whole task/project database import/export workflow is not part of this integration.
 
 ## Backup and recovery
 

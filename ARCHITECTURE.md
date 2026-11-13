@@ -1,6 +1,6 @@
 # Architecture
 
-Updated: 2026-11-10. This describes the current desktop/task implementation.
+Updated: 2026-11-13. This describes the integrated desktop/task/calendar/library implementation.
 
 ## Application boundary
 
@@ -14,7 +14,7 @@ flowchart LR
   Core --> Backup[Verified migration backup]
 ```
 
-The React shell lazy-loads Tasks, Calendar and Search. `TaskWorkspace` owns one
+The React shell lazy-loads Tasks, Calendar, Search and Library. `TaskWorkspace` owns one
 workspace snapshot; view switching does not create separate task copies. The adapter
 sends explicit domain actions rather than ambiguous full-task status updates.
 Tauri owns the process-local database mutex. `calendar-todo-app/core` contains domain
@@ -59,3 +59,26 @@ revision/conflict handling and transaction boundaries; do not infer support from
 
 Implementation choices and test limits are recorded in the
 [acceptance report](docs/planning/task_kanban_acceptance.md).
+
+## Calendar and Library integration
+
+`core::Database` remains the sole connection owner. No source `TaskStore` or competing
+kanban backend is instantiated. Added domain modules operate on that same connection;
+Tauri commands share its existing mutex. Notes and timers attach to shared task IDs,
+while project status and completion remain in `task_contexts`.
+
+Migrations 1–4 retain their original checksums. Additive migrations 5–9 record series
+policies, note titles/indexes, reminder inbox triggers, the content search index and feed
+ownership. Every migration has a checked ledger checksum. Named-zone recurrence uses
+Chrono/Chrono-TZ and local calendar dates rather than fixed 24-hour stepping. Gap/fold
+and duration choices are stored per series; missing monthly dates use month-end. Event/rule
+writes and occurrence changes are transactional. Calendar reads expand occurrences and
+exceptions under one read snapshot.
+
+The original shared-task search remains authoritative for tasks and project-aware filters.
+The added content index supports notes/events; task rows in that index do not define project
+completion. UI search bounds apply after task filters. The overall Library completion
+summary is deliberately absent pending a product decision.
+
+See the [integration decisions](docs/planning/calendar-integration-decisions.json) and
+[source review](docs/planning/remaining-feature-integration-review.json).

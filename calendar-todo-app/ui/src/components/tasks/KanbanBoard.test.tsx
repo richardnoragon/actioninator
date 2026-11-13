@@ -231,7 +231,7 @@ describe('KanbanBoard Component', () => {
           expect.objectContaining({
             column: expect.objectContaining({
               name: 'Review',
-              column_order: 0
+              column_order: 3
             })
           })
         );

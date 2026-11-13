@@ -23,9 +23,21 @@ export function NoteEditor({  note,  linkedItems = [],
   });
   const [isPreview, setIsPreview] = React.useState(false);
 
+  const [error, setError] = React.useState('');
+  const [saving, setSaving] = React.useState(false);
+  React.useEffect(() => {
+    setFormData({ title: note?.title || '', content: note?.content || '', ...note });
+    setError('');
+  }, [note]);
+
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    await onSubmit(formData);
+    if (saving) return;
+    setSaving(true);
+    setError('');
+    try { await onSubmit(formData); }
+    catch { setError('Could not save the note. Please try again.'); }
+    finally { setSaving(false); }
   };
 
   const handleUnlink = async (type: 'event' | 'task', id: number) => {
@@ -40,6 +52,7 @@ export function NoteEditor({  note,  linkedItems = [],
 
   return (
     <form onSubmit={handleSubmit} className="note-editor">
+      {error && <p role="alert">{error}</p>}
       <div className="note-editor-header">
         <input
           type="text"
@@ -105,7 +118,7 @@ export function NoteEditor({  note,  linkedItems = [],
       )}
 
       <div className="note-form-actions">
-        <button type="submit">{note ? 'Update' : 'Create'}</button>
+        <button type="submit" disabled={saving}>{note ? 'Update' : 'Create'}</button>
         <button type="button" onClick={onCancel}>
           Cancel
         </button>

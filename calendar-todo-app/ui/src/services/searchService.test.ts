@@ -611,16 +611,26 @@ describe('Search Service', () => {
     it('should handle malformed backend responses', async () => {
       global.setMockResponse('search_all', 'invalid-json-response');
 
-      // This should not throw, just return the invalid response
-      const result = await searchService.searchAll('malformed');
-      expect(result).toBe('invalid-json-response');
+      await expect(searchService.searchAll('malformed')).rejects.toThrow('Invalid search response');
     });
 
     it('should handle null backend responses', async () => {
       global.setMockResponse('search_all', null);
 
-      const result = await searchService.searchAll('null-response');
-      expect(result).toBeNull();
+      await expect(searchService.searchAll('null-response')).rejects.toThrow('Invalid search response');
     });
+  });
+});
+describe('Search response boundaries', () => {
+  it.each([null, 'bad row', {}, { id: 1, title: 'x', item_type: 'UNKNOWN' },
+    { id: '1', title: 'x', item_type: 'TASK' }, { id: 1, title: null, item_type: 'TASK' },
+    { id: 1, title: 'x', item_type: 'TASK', category_id: 'wrong' },
+    { id: 1, title: 'x', item_type: 'TASK', description: {} }])('rejects malformed rows: %p', async row => {
+    global.setMockResponse('search_all', [row]);
+    await expect(searchService.searchAll('x')).rejects.toThrow('Invalid search response');
+  });
+  it('normalizes nullable fields and accepts an already-normalized row', async () => {
+    global.setMockResponse('search_all', [{ id: 1, title: 'Task', itemType: 'TASK', categoryId: 2, description: null, priority: null }]);
+    expect(await searchService.searchAll('Task')).toEqual([expect.objectContaining({ itemType: 'TASK', categoryId: 2, description: undefined, priority: undefined })]);
   });
 });

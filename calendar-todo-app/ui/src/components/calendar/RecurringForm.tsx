@@ -13,6 +13,7 @@ export const RecurringForm = ({
   const [isRecurring, setIsRecurring] = useState(!!initialRule);
   const [rule, setRule] = useState<RecurringRule>(() => ({
     frequency: 'WEEKLY',
+    timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC',
     interval: 1,
     ...initialRule,
   }));
@@ -102,6 +103,25 @@ export const RecurringForm = ({
 
       {isRecurring && (
         <div className="recurring-options">
+          <label htmlFor="series-timezone">Series timezone</label>
+          <input id="series-timezone" value={rule.timezone ?? ''} required
+            onChange={e => setRule({ ...rule, timezone: e.target.value })} />
+          <label htmlFor="series-gap">When a local time does not exist</label>
+          <select id="series-gap" required value={rule.gap_policy ?? ''} onChange={e => setRule({ ...rule, gap_policy: e.target.value as RecurringRule['gap_policy'] })}>
+            <option value="">Choose clock-change behavior</option>
+            <option value="skip">Skip that occurrence</option><option value="shift_forward">Shift forward by the clock change</option>
+          </select>
+          <label htmlFor="series-fold">When a local time occurs twice</label>
+          <select id="series-fold" required value={rule.fold_policy ?? ''} onChange={e => setRule({ ...rule, fold_policy: e.target.value as RecurringRule['fold_policy'] })}>
+            <option value="">Choose clock-change behavior</option>
+            <option value="first">Use the first occurrence</option><option value="second">Use the second occurrence</option>
+          </select>
+          <label htmlFor="series-duration">Across clock changes</label>
+          <select id="series-duration" required value={rule.duration_mode ?? ''} onChange={e => setRule({ ...rule, duration_mode: e.target.value as RecurringRule['duration_mode'] })}>
+            <option value="">Choose duration behavior</option>
+            <option value="elapsed">Keep the elapsed duration</option><option value="wall_clock">Keep local start and end times</option>
+          </select>
+          <p>Start and End are interpreted in this series timezone. Monthly dates that do not exist use the last day of that month.</p>
           <div className="form-group">
             <label htmlFor="frequency">Repeat every</label>
             <div className="frequency-input">
@@ -112,6 +132,7 @@ export const RecurringForm = ({
                 onChange={(e) => setRule({ ...rule, interval: parseInt(e.target.value) || 1 })}
               />
               <select
+                aria-label="Repeat frequency"
                 name="frequency"
                 value={rule.frequency}
                 onChange={handleInputChange}

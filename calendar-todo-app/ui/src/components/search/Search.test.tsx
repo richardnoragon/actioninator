@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { SearchResult, searchService } from '../../services/searchService';
 import { Search } from './Search';
 
@@ -15,7 +15,8 @@ describe('Search Component', () => {
   });
 
   test('shows loading state while searching', async () => {
-    const mockSearchAll = jest.spyOn(searchService, 'searchAll').mockResolvedValue([]);
+    let resolveSearch!: (results: SearchResult[]) => void;
+    const mockSearchAll = jest.spyOn(searchService, 'searchAll').mockImplementation(() => new Promise(resolve => { resolveSearch = resolve; }));
     render(<Search />);
     
     const searchInput = screen.getByPlaceholderText(/search events, tasks, and notes/i);
@@ -25,6 +26,8 @@ describe('Search Component', () => {
     await waitFor(() => {
       expect(mockSearchAll).toHaveBeenCalledWith('test');
     });
+    await act(async () => resolveSearch([]));
+    expect(screen.queryByText('Searching...')).not.toBeInTheDocument();
   });
 
   test('displays search results', async () => {

@@ -17,7 +17,7 @@ jest.mock('./NoteEditor', () => {
     NoteEditor: ({ note, onSubmit, onCancel }: any) => (
       <div data-testid="note-editor-mock">
         <span>Note Editor - {note ? 'Edit' : 'Create'} Mode</span>
-        <button onClick={() => onSubmit({ title: 'Test Note', content: 'Test Content' })}>
+        <button onClick={() => onSubmit({ ...note, title: 'Test Note', content: 'Test Content' }).catch(() => {})}>
           Submit
         </button>
         <button onClick={onCancel}>Cancel</button>
@@ -367,7 +367,7 @@ describe('NotesList Component', () => {
 
       await waitFor(() => {
         expect((globalThis as any).mockTauriInvoke).toHaveBeenCalledWith('update_note', {
-          note: { title: 'Test Note', content: 'Test Content' }
+          note: { ...mockNotes[0], title: 'Test Note', content: 'Test Content' }
         });
       });
     });

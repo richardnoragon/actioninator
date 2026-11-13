@@ -6,6 +6,13 @@ Changes are recorded by delivery. An Unreleased entry is not a published release
 
 ### Added
 
+- Integrated named-zone recurrence with explicit per-series gap/fold/duration choices and month-end fallback.
+- Calendar navigation, visible-range loading, retained drafts and stale-response/duplicate-write protection.
+- Library notes/categories/content transfer, shared task/event links, reminders, timers and participants.
+- Indexed note/event search retaining project-aware task status filtering.
+- Limited holiday-feed sync with explicit unsupported-format errors and preserved events on failure.
+- Cross-feature/native IPC regression coverage and guarded development-preview packaging with matching sources.
+
 - Portable Rust task/project core, embedded versioned migrations and verified legacy backups.
 - Many-to-many project memberships with independent status and completion timestamps.
 - Status/project boards, custom status columns/defaults and project completion progress.

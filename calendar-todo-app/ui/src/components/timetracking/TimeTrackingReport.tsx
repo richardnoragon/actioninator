@@ -15,9 +15,14 @@ export const TimeTrackingReport: React.FC<TimeTrackingReportProps> = ({
   startDate,
   endDate,
 }) => {
+  const request = React.useRef(0);
+  const [error, setError] = useState('');
+  const [page, setPage] = useState(0);
   const [entries, setEntries] = useState<TimeEntry[]>([]);
   const [totalDuration, setTotalDuration] = useState<number>(0);  const [groupedDurations, setGroupedDurations] = useState<{[key: string]: number}>({});
     const loadTimeEntries = useCallback(async () => {
+    const version = ++request.current;
+    setError('');
     try {
       const timeEntries = await timeTrackingService.getTimeEntries({
         item_type: itemType,
@@ -25,15 +30,19 @@ export const TimeTrackingReport: React.FC<TimeTrackingReportProps> = ({
         start_date: startDate,
         end_date: endDate,
       });
+      if (version !== request.current) return;
+      setPage(0);
       setEntries(timeEntries);
       calculateDurations(timeEntries);
     } catch (error) {
       console.error('Failed to load time entries:', error);
+      if (version === request.current) setError('Could not load time entries. Please retry.');
     }
   }, [itemType, itemId, startDate, endDate]);
 
   useEffect(() => {
-    loadTimeEntries();
+    void loadTimeEntries();
+    return () => { request.current += 1; };
   }, [loadTimeEntries]);
 
   const calculateDurations = (timeEntries: TimeEntry[]) => {
@@ -70,6 +79,7 @@ export const TimeTrackingReport: React.FC<TimeTrackingReportProps> = ({
 
   return (
     <div className="time-tracking-report">
+      {error && <p role="alert">{error} <button onClick={() => void loadTimeEntries()}>Retry report</button></p>}
       <div className="report-summary">
         <h3>Time Tracking Summary</h3>
         <div className="summary-stats">
@@ -90,12 +100,13 @@ export const TimeTrackingReport: React.FC<TimeTrackingReportProps> = ({
 
       <div className="entries-list">
         <h4>Time Entries</h4>
-        {entries.map(entry => (
+        {entries.length > 100 && <nav aria-label="Time entry pages"><button disabled={page === 0} onClick={() => setPage(page - 1)}>Previous entries</button><span>Page {page + 1} of {Math.ceil(entries.length / 100)}</span><button disabled={(page + 1) * 100 >= entries.length} onClick={() => setPage(page + 1)}>Next entries</button></nav>}
+        {entries.slice(page * 100, (page + 1) * 100).map(entry => (
           <div key={entry.id} className="entry-item">
             <div className="entry-header">
               <span className="entry-type">{entry.timer_type}</span>
               <span className="entry-duration">
-                {entry.duration_seconds ? formatDuration(entry.duration_seconds) : 'In Progress'}
+                {entry.duration_seconds != null ? formatDuration(entry.duration_seconds) : 'In Progress'}
               </span>
             </div>
             <div className="entry-details">

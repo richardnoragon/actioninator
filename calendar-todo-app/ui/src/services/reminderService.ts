@@ -8,6 +8,7 @@ export interface Reminder {
   offset_description: string;
   is_dismissed: boolean;
   created_at?: string;
+  item_title?: string;
 }
 
 export const reminderService = {
@@ -21,6 +22,10 @@ export const reminderService = {
 
   async updateReminder(reminder: Reminder): Promise<void> {
     return invoke('update_reminder', { reminder });
+  },
+
+  async dismissReminder(id: number, triggerTime: string): Promise<void> {
+    return invoke('dismiss_reminder', { id, triggerTime });
   },
 
   async deleteReminder(item_type: 'EVENT' | 'TASK', item_id: number): Promise<void> {

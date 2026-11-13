@@ -12,21 +12,8 @@ const mockParticipantService = participantService as jest.Mocked<typeof particip
 global.URL.createObjectURL = jest.fn(() => 'mocked-url');
 global.URL.revokeObjectURL = jest.fn();
 
-// Mock document.createElement and DOM methods
-const mockAppendChild = jest.fn();
-const mockRemoveChild = jest.fn();
-const mockClick = jest.fn();
-Object.defineProperty(document, 'createElement', {
-  value: jest.fn(() => ({
-    href: '',
-    download: '',
-    appendChild: mockAppendChild,
-    click: mockClick,
-    style: { display: '' }
-  }))
-});
-Object.defineProperty(document.body, 'appendChild', { value: mockAppendChild });
-Object.defineProperty(document.body, 'removeChild', { value: mockRemoveChild });
+// Preserve real DOM nodes; only suppress the download navigation.
+const mockClick = jest.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
 
 // Mock window.confirm
 Object.defineProperty(window, 'confirm', {

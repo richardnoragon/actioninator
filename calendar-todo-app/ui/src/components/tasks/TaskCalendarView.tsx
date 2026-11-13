@@ -3,6 +3,8 @@ import { Task, taskService } from '../../services/taskService';
 import { TaskForm } from './TaskForm';
 import './Tasks.css';
 
+const localDateKey = (date: Date) => `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,'0')}-${String(date.getDate()).padStart(2,'0')}`;
+
 interface TaskCalendarViewProps {
   onTaskUpdate: (task: Task) => Promise<void>;
   onTaskDelete: (id: number) => Promise<void>;
@@ -44,7 +46,7 @@ export const TaskCalendarView: React.FC<TaskCalendarViewProps> = ({
   const handleDateClick = (date: Date) => {
     setSelectedTask({
       title: '',
-      due_date: date.toISOString().split('T')[0],
+      due_date: localDateKey(date),
       priority: 3,
       status: 'PENDING'
     });
@@ -83,7 +85,7 @@ export const TaskCalendarView: React.FC<TaskCalendarViewProps> = ({
       const date = new Date(year, month - 1, prevMonthDays - i);
       days.push({
         date,
-        tasks: tasks.filter(task => task.due_date === date.toISOString().split('T')[0]),
+        tasks: tasks.filter(task => task.due_date === localDateKey(date)),
         isCurrentMonth: false
       });
     }
@@ -93,7 +95,7 @@ export const TaskCalendarView: React.FC<TaskCalendarViewProps> = ({
       const date = new Date(year, month, i);
       days.push({
         date,
-        tasks: tasks.filter(task => task.due_date === date.toISOString().split('T')[0]),
+        tasks: tasks.filter(task => task.due_date === localDateKey(date)),
         isCurrentMonth: true
       });
     }
@@ -104,7 +106,7 @@ export const TaskCalendarView: React.FC<TaskCalendarViewProps> = ({
       const date = new Date(year, month + 1, i);
       days.push({
         date,
-        tasks: tasks.filter(task => task.due_date === date.toISOString().split('T')[0]),
+        tasks: tasks.filter(task => task.due_date === localDateKey(date)),
         isCurrentMonth: false
       });
     }

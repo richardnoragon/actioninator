@@ -2,6 +2,10 @@ import { invoke } from '@tauri-apps/api/tauri';
 
 export interface RecurringRule {
   id?: number;
+  timezone?: string;
+  gap_policy?: 'skip' | 'shift_forward';
+  fold_policy?: 'first' | 'second';
+  duration_mode?: 'elapsed' | 'wall_clock';
   frequency: 'DAILY' | 'WEEKLY' | 'MONTHLY' | 'ANNUALLY';
   interval: number;
   days_of_week?: string; // JSON array of weekday numbers (0-6)

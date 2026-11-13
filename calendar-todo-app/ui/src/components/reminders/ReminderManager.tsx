@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Reminder, reminderService } from '../../services/reminderService';
 import './Reminders.css';
 
@@ -6,6 +6,8 @@ interface ReminderManagerProps {
   itemType?: 'EVENT' | 'TASK';
   itemId?: number;
   defaultReminder?: boolean;
+  scheduledTime?: string;
+  showNotifications?: boolean;
   onClose?: () => void;
 }
 
@@ -14,126 +16,172 @@ export const ReminderManager: React.FC<ReminderManagerProps> = ({
   itemId,
   defaultReminder = false,
   onClose,
+  scheduledTime,
+  showNotifications = true,
 }) => {
   const [reminder, setReminder] = useState<Reminder | null>(null);
-  const [showNotification, setShowNotification] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState('');
+  const [notificationError, setNotificationError] = useState('');
+  const [dismissing, setDismissing] = useState<number[]>([]);
+  const editorVersion = useRef(0);
+  const actionPending = useRef(false);
+  const dismissedIds = useRef(new Set<string>());
+  const dismissingIds = useRef(new Set<number>());
   const [pendingReminders, setPendingReminders] = useState<Reminder[]>([]);
 
   useEffect(() => {
+    let current = true;
+    editorVersion.current += 1;
+    setSaving(false);
+    setError('');
+    setReminder(null);
+    setLoading(Boolean(itemType && itemId));
     if (itemType && itemId) {
-      loadReminder();
-    }
-    const interval = setInterval(checkPendingReminders, 60000); // Check every minute
-    return () => clearInterval(interval);
-  }, [itemType, itemId]);
-
-  const loadReminder = async () => {
-    if (itemType && itemId) {
-      try {
-        const existingReminder = await reminderService.getReminder(itemType, itemId);
-        if (existingReminder || !defaultReminder) {
-          setReminder(existingReminder);
-        } else {
-          // Create default reminder if requested and none exists
-          const defaultTime = new Date();
-          defaultTime.setMinutes(defaultTime.getMinutes() + 15);
-          const newReminder: Reminder = {
-            item_type: itemType,
-            item_id: itemId,
-            trigger_time: defaultTime.toISOString(),
-            offset_description: '15 minutes before',
-            is_dismissed: false,
+      void (async () => {
+        try {
+          const existing = await reminderService.getReminder(itemType, itemId);
+          if (!current) return;
+          const draft: Reminder = existing ?? {
+            item_type: itemType, item_id: itemId,
+            trigger_time: new Date(scheduledTime ? new Date(scheduledTime).getTime() - 15 * 60000 : Date.now() + 15 * 60000).toISOString(),
+            offset_description: '15 minutes before', is_dismissed: false,
           };
-          await reminderService.createReminder(newReminder);
-          setReminder(newReminder);
+          if (!existing && defaultReminder) draft.id = await reminderService.createReminder(draft);
+          if (current) setReminder(draft);
+        } catch (error) {
+          if (current) {
+            console.error('Failed to load reminder:', error);
+            setError('Could not load reminder settings. Reopen this item to retry.');
+          }
+        } finally {
+          if (current) setLoading(false);
+        }
+      })();
+    }
+    return () => { current = false; editorVersion.current += 1; };
+  }, [itemType, itemId, defaultReminder, scheduledTime]);
+
+  useEffect(() => {
+    let current = true;
+    if (!showNotifications) return;
+    let inFlight = false;
+    const poll = async () => {
+      if (inFlight) return;
+      inFlight = true;
+      try {
+        const reminders = await reminderService.getPendingReminders();
+        if (current) {
+          setPendingReminders(reminders.filter(reminder => !reminder.is_dismissed && !dismissedIds.current.has(`${reminder.id}:${reminder.trigger_time}`)));
+          setNotificationError('');
         }
       } catch (error) {
-        console.error('Failed to load reminder:', error);
-      }
-    }
-  };
+        if (current) {
+          console.error('Failed to check reminders:', error);
+          setNotificationError('Could not refresh reminders. The next check will retry.');
+        }
+      } finally { inFlight = false; }
+    };
+    void poll();
+    const interval = setInterval(() => void poll(), 60000);
+    return () => { current = false; clearInterval(interval); };
+  }, [showNotifications]);
 
-  const checkPendingReminders = async () => {
+  const handleSaveReminder = async (event: React.FormEvent) => {
+    event.preventDefault();
+    if (!reminder || !itemType || !itemId || loading || actionPending.current) return;
+    const version = editorVersion.current;
+    actionPending.current = true;
+    setSaving(true);
+    setError('');
     try {
-      const reminders = await reminderService.getPendingReminders();
-      if (reminders.length > 0) {
-        setPendingReminders(reminders);
-        setShowNotification(true);
+      if (reminder.id) await reminderService.updateReminder(reminder);
+      else {
+        const id = await reminderService.createReminder(reminder);
+        if (version === editorVersion.current) setReminder({ ...reminder, id });
       }
+      if (version === editorVersion.current) onClose?.();
     } catch (error) {
-      console.error('Failed to check reminders:', error);
-    }
-  };
-
-  const handleSaveReminder = async (e: any) => {
-    e.preventDefault();
-    if (!reminder || !itemType || !itemId) return;
-
-    try {
-      if (reminder.id) {
-        await reminderService.updateReminder(reminder);
-      } else {
-        await reminderService.createReminder(reminder);
+      if (version === editorVersion.current) {
+        console.error('Failed to save reminder:', error);
+        setError('Could not save the reminder. Please try again.');
       }
-      if (onClose) onClose();
-    } catch (error) {
-      console.error('Failed to save reminder:', error);
+    } finally {
+      actionPending.current = false;
+      if (version === editorVersion.current) setSaving(false);
     }
   };
 
   const handleDeleteReminder = async () => {
-    if (!itemType || !itemId) return;
-
+    if (!itemType || !itemId || actionPending.current) return;
+    const version = editorVersion.current;
+    actionPending.current = true;
+    setSaving(true);
+    setError('');
     try {
       await reminderService.deleteReminder(itemType, itemId);
-      setReminder(null);
-      if (onClose) onClose();
+      if (version === editorVersion.current) { setReminder(null); onClose?.(); }
     } catch (error) {
-      console.error('Failed to delete reminder:', error);
+      if (version === editorVersion.current) {
+        console.error('Failed to delete reminder:', error);
+        setError('Could not delete the reminder. Please try again.');
+      }
+    } finally {
+      actionPending.current = false;
+      if (version === editorVersion.current) setSaving(false);
     }
   };
 
   const handleDismissReminder = async (reminderId: number) => {
-    const reminderToDismiss = pendingReminders.find(r => r.id === reminderId);
-    if (!reminderToDismiss) return;
-
+    const reminder = pendingReminders.find(item => item.id === reminderId);
+    if (!reminder || dismissingIds.current.has(reminderId)) return;
+    dismissingIds.current.add(reminderId);
+    setDismissing([...dismissingIds.current]);
     try {
-      await reminderService.updateReminder({
-        ...reminderToDismiss,
-        is_dismissed: true
-      });
-      setPendingReminders(pendingReminders.filter(r => r.id !== reminderId));
-      if (pendingReminders.length <= 1) {
-        setShowNotification(false);
-      }
+      await reminderService.dismissReminder(reminderId, reminder.trigger_time);
+      dismissedIds.current.add(`${reminderId}:${reminder.trigger_time}`);
+      setPendingReminders(previous => previous.filter(item => item.id !== reminderId || item.trigger_time !== reminder.trigger_time));
+      setNotificationError('');
     } catch (error) {
       console.error('Failed to dismiss reminder:', error);
+      setNotificationError('Could not dismiss the reminder. Please try again.');
+    } finally {
+      dismissingIds.current.delete(reminderId);
+      setDismissing([...dismissingIds.current]);
     }
   };
 
-  const handleOffsetChange = (e: any) => {
+  const handleOffsetChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
     if (!reminder) return;
     const minutes = parseInt(e.target.value);
-    const now = new Date();
-    now.setMinutes(now.getMinutes() + minutes);
+    const now = new Date(scheduledTime ?? Date.now());
+    now.setMinutes(now.getMinutes() + (scheduledTime ? -minutes : minutes));
     setReminder({
       ...reminder,
       trigger_time: now.toISOString(),
+      is_dismissed: false,
       offset_description: `${minutes} minutes before`
     });
   };
 
   return (
     <div className="reminder-manager">
+      {error && <p role="alert">{error}</p>}
+      {notificationError && <p role="alert">{notificationError}</p>}
       {itemType && itemId ? (
-        <form onSubmit={handleSaveReminder} className="reminder-form">
+        <form onSubmit={handleSaveReminder} className="reminder-form" aria-busy={loading || saving}>
           <h3>Reminder Settings</h3>
+          <p>{scheduledTime ? `Offsets are relative to ${new Date(scheduledTime).toLocaleString()}.` : "No scheduled date. Offsets count forward from now, or choose an explicit reminder time below."}</p>
           <div className="form-group">
             <label htmlFor="offset-select">
               Remind me:
               <select
                 id="offset-select"
-                value={reminder?.offset_description || '15 minutes before'}
+                disabled={loading || saving || !reminder}
+                value={reminder?.offset_description === '1 hour before' ? '60'
+                  : reminder?.offset_description === '1 day before' ? '1440'
+                  : reminder?.offset_description.split(' ')[0] || '15'}
                 onChange={handleOffsetChange}
               >
                 <option value="5">5 minutes before</option>
@@ -144,10 +192,13 @@ export const ReminderManager: React.FC<ReminderManagerProps> = ({
               </select>
             </label>
           </div>
+          <label>Reminder time<input type="datetime-local" required disabled={loading || saving || !reminder}
+            value={reminder ? new Date(new Date(reminder.trigger_time).getTime() - new Date(reminder.trigger_time).getTimezoneOffset() * 60000).toISOString().slice(0, 16) : ""}
+            onChange={event => { if (reminder && event.target.value) setReminder({ ...reminder, trigger_time: new Date(event.target.value).toISOString(), is_dismissed: false }); }} /></label>
           <div className="form-actions">
-            <button type="submit">Save</button>
+            <button type="submit" disabled={loading || saving || !reminder}>Save</button>
             {reminder?.id && (
-              <button type="button" onClick={handleDeleteReminder}>
+              <button type="button" disabled={saving} onClick={handleDeleteReminder}>
                 Delete Reminder
               </button>
             )}
@@ -155,17 +206,18 @@ export const ReminderManager: React.FC<ReminderManagerProps> = ({
         </form>
       ) : null}
 
-      {showNotification && (
+      {pendingReminders.length > 0 && (
         <div className="reminder-notifications">
           <h3>Reminders</h3>
           <div className="reminder-list">
             {pendingReminders.map((r) => (
               <div key={r.id} className="reminder-item">
                 <div className="reminder-content">
-                  <span>{r.item_type === 'EVENT' ? 'Event' : 'Task'}</span>
+                  <span>{r.item_type === 'EVENT' ? 'Event' : 'Task'}</span><span>{r.item_title || `#${r.item_id}`}</span>
+                  <time>{new Date(r.trigger_time).toLocaleString()}</time>
                   <span>{r.offset_description}</span>
                 </div>
-                <button onClick={() => r.id && handleDismissReminder(r.id)}>
+                <button disabled={!r.id || dismissing.includes(r.id)} onClick={() => r.id && handleDismissReminder(r.id)}>
                   Dismiss
                 </button>
               </div>

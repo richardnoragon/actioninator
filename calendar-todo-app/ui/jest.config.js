@@ -1,5 +1,6 @@
 export default {
   testEnvironment: 'jsdom',
+  testEnvironmentOptions: { customExportConditions: ['node', 'node-addons'] },
   setupFilesAfterEnv: ['<rootDir>/src/setupTests.ts'],
   moduleNameMapper: {
     '^.*gpl-3[.]0[.]txt[?]raw$': '<rootDir>/tests/support/gplTextMock.cjs',

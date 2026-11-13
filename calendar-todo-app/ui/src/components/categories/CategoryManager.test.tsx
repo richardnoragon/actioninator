@@ -5,28 +5,17 @@ import { categoryService } from '../../services/categoryService';
 import { CategoryManager } from './CategoryManager';
 
 // Mock the categoryService
-jest.mock('../../services/categoryService');
+jest.mock('../../services/categoryService', () => ({
+  ...jest.createMockFromModule<typeof import('../../services/categoryService')>('../../services/categoryService'),
+  AVAILABLE_SYMBOLS: jest.requireActual('../../services/categoryService').AVAILABLE_SYMBOLS,
+}));
 const mockCategoryService = categoryService as jest.Mocked<typeof categoryService>;
 
 // Mock URL.createObjectURL and URL.revokeObjectURL
 global.URL.createObjectURL = jest.fn(() => 'mocked-url');
 global.URL.revokeObjectURL = jest.fn();
 
-// Mock document.createElement and DOM methods
-const mockAppendChild = jest.fn();
-const mockRemoveChild = jest.fn();
-const mockClick = jest.fn();
-Object.defineProperty(document, 'createElement', {
-  value: jest.fn(() => ({
-    href: '',
-    download: '',
-    appendChild: mockAppendChild,
-    click: mockClick,
-    style: { display: '' }
-  }))
-});
-Object.defineProperty(document.body, 'appendChild', { value: mockAppendChild });
-Object.defineProperty(document.body, 'removeChild', { value: mockRemoveChild });
+const mockClick = jest.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
 
 // Mock window.confirm
 Object.defineProperty(window, 'confirm', {
@@ -139,8 +128,7 @@ describe('CategoryManager', () => {
       const symbolSelect = screen.getByLabelText('Symbol');
       
       await user.type(nameInput, 'Test Category');
-      await user.clear(colorInput);
-      await user.type(colorInput, '#0000ff');
+      fireEvent.change(colorInput, { target: { value: '#0000ff' } });
       await user.selectOptions(symbolSelect, 'square');
       
       // Submit form
@@ -178,11 +166,11 @@ describe('CategoryManager', () => {
       await user.click(updateButton);
       
       await waitFor(() => {
-        expect(mockCategoryService.updateCategory).toHaveBeenCalledWith({
+        expect(mockCategoryService.updateCategory).toHaveBeenCalledWith(expect.objectContaining({ id: 1,
           name: 'Updated Work',
           color: '#ff0000',
           symbol: 'circle'
-        });
+        }));
       });
     });
 
@@ -253,8 +241,7 @@ describe('CategoryManager', () => {
       const symbolSelect = screen.getByLabelText('Symbol');
       
       await user.type(nameInput, 'Preview Test');
-      await user.clear(colorInput);
-      await user.type(colorInput, '#ff00ff');
+      fireEvent.change(colorInput, { target: { value: '#ff00ff' } });
       await user.selectOptions(symbolSelect, 'hexagon');
       
       // Check preview

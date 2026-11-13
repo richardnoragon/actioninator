@@ -1,0 +1,519 @@
+{
+  "date": "2026-11-13",
+  "integration_branch": "codex/actioninator-integration",
+  "baseline_commit": "6b645bb92bcae3ea1f9c7fb96f0f7fdaba806724",
+  "authorization": "User approved continuing all stages; stop for clarification or product decisions.",
+  "license": "GPL-3.0-only; user authorizes alignment of imported code they own",
+  "exclusions": [
+    "src-tauri/src/task_store.rs: competing task and kanban implementation",
+    "ui/src/App.tsx: competing navigation shell; integrate approved feature routes into Actioninator instead",
+    "source lockfiles and manifests: resolve added dependencies in destination",
+    "source databases, ignored build caches, releases and historical validation results"
+  ],
+  "architecture": {
+    "connection": "Keep calendar_todo_core::Database and its project-aware task schema as sole database owner",
+    "schema": "Add versioned migrations; preserve existing migration checksums and integrity checks",
+    "backend": "Adapt domain operations and command bridges; do not instantiate the source TaskStore",
+    "ui": "Keep TaskWorkspace, AssistanceProvider and shared task/project model",
+    "timezone": "Persist IANA zone plus explicit series clock-change policy; do not reuse fixed-offset recurrence expansion unchanged"
+  },
+  "stages": {
+    "recurrence": {
+      "backend": [
+        "src-tauri/src/calendar_store.rs",
+        "src-tauri/src/calendar_commands.rs"
+      ],
+      "ui": [
+        "ui/src/components/calendar",
+        "ui/src/services/eventService.ts",
+        "ui/src/services/recurringService.ts",
+        "ui/src/services/eventExceptionService.ts"
+      ],
+      "decision": "Named IANA timezone; explicit stored gap/fold choices; monthly missing dates use month-end; creator chooses elapsed or wall-clock duration per series. Adapted to existing Database without TaskStore.",
+      "source_inventory": [
+        {
+          "source": "src-tauri/src/calendar_store.rs",
+          "sha256": "8b4e77d699f1be760a11519c18989e1110c17c8ec3364f2843e006a3935745ee",
+          "bytes": 25610
+        },
+        {
+          "source": "src-tauri/src/calendar_commands.rs",
+          "sha256": "edce56dd2426652e5c94fbcc7483f038fd8b7f27a99c7cda52f9f12a029136f3",
+          "bytes": 10917
+        },
+        {
+          "source": "ui/src/components/calendar/Calendar.css",
+          "sha256": "10a83c89d6f4f80f17e85968c4711a1d79037569279c88f0998a250a7c5d4920",
+          "bytes": 2554
+        },
+        {
+          "source": "ui/src/components/calendar/Calendar.navigation.test.tsx",
+          "sha256": "84f7c28f3251416ad58588f1424fdac364850ca51eafcc6b1b5176df560d4cdf",
+          "bytes": 1254
+        },
+        {
+          "source": "ui/src/components/calendar/Calendar.reliability.test.tsx",
+          "sha256": "a994971a486e7d23997f0fbe3bac0af2188d79447468f2304bbf580704646734",
+          "bytes": 5882
+        },
+        {
+          "source": "ui/src/components/calendar/Calendar.test.tsx",
+          "sha256": "4f0a4c04602b2672bfd7adb536902519f9bce078812092bd9dbe27977e5f18ea",
+          "bytes": 23280
+        },
+        {
+          "source": "ui/src/components/calendar/Calendar.tsx",
+          "sha256": "d91412a9314e2e00ab3e64ded1b73bf551792907ebdf6e6ef462746ceb72d5ac",
+          "bytes": 10422
+        },
+        {
+          "source": "ui/src/components/calendar/CalendarContext.test.tsx",
+          "sha256": "47be2982dbb78f785db78b318a15283a98ca5322be79f3fbaa8d6933f7c1d970",
+          "bytes": 19249
+        },
+        {
+          "source": "ui/src/components/calendar/CalendarContext.tsx",
+          "sha256": "f926dfa8d225b38c4da301a593cf1de0355599b1833f0ed101fc7e878f27a0f0",
+          "bytes": 1170
+        },
+        {
+          "source": "ui/src/components/calendar/CalendarControls.test.tsx",
+          "sha256": "a8e0891fd47805c8fc459e8a230d7afc458fbf1e7cc49984c1882ab3aba48fd4",
+          "bytes": 24468
+        },
+        {
+          "source": "ui/src/components/calendar/CalendarControls.tsx",
+          "sha256": "6127ad1508e6dfdb04456bd2cc810633178c890327a0934205e587202073cb00",
+          "bytes": 2445
+        },
+        {
+          "source": "ui/src/components/calendar/CalendarWorkspace.tsx",
+          "sha256": "a49bd528ad19beb1f93e971629368e69396c5fed1e93af176312d1e34b6f2951",
+          "bytes": 510
+        },
+        {
+          "source": "ui/src/components/calendar/EventForm.test.tsx",
+          "sha256": "a9e4cbbd6e8365a66f049f856decbf55d6a44d4e5431ecd78e629c58d392b211",
+          "bytes": 11454
+        },
+        {
+          "source": "ui/src/components/calendar/EventForm.tsx",
+          "sha256": "4b6f182b817ae6b544484b419e488d5d897c635f363fa86dbe31f829955aef88",
+          "bytes": 4484
+        },
+        {
+          "source": "ui/src/components/calendar/ExceptionForm.test.tsx",
+          "sha256": "24acd8768eae508822ad818a7a2c5498af238f923436e882be949bccf5c05137",
+          "bytes": 11574
+        },
+        {
+          "source": "ui/src/components/calendar/ExceptionForm.tsx",
+          "sha256": "9281cff984b8451e8dee7e8a31836cea85190c8bc026c06dbb2d19fdc621cf7f",
+          "bytes": 4430
+        },
+        {
+          "source": "ui/src/components/calendar/RecurringForm.test.tsx",
+          "sha256": "2cacdc533144dec51f82b365a49e26edd9b517c3fb680355eb8e3bf2a2742a87",
+          "bytes": 8115
+        },
+        {
+          "source": "ui/src/components/calendar/RecurringForm.tsx",
+          "sha256": "1523383ac0c08dee7cf88c37940e3011afa0ccfc7af0d61e7d8d2fda336ee175",
+          "bytes": 7378
+        },
+        {
+          "source": "ui/src/services/eventService.ts",
+          "sha256": "72c1b19be573f21b0f28b975eac5b1b214fe039a4427e82cafb26fe383ae024f",
+          "bytes": 762
+        },
+        {
+          "source": "ui/src/services/recurringService.ts",
+          "sha256": "6ac8a4b790b429b4d5077eefcd7f59ccb932cc29195a531223f91f39be0a1a9c",
+          "bytes": 983
+        },
+        {
+          "source": "ui/src/services/eventExceptionService.ts",
+          "sha256": "1d997b8c9fe1fc263dc462b34736cebe84bfcdb6ec7117b4644608529152ce08",
+          "bytes": 884
+        }
+      ],
+      "implementation_status": "adapted and integrated; see decision record for validation and limits"
+    },
+    "notes_library": {
+      "backend": [
+        "src-tauri/src/content_commands.rs"
+      ],
+      "ui": [
+        "ui/src/components/library",
+        "ui/src/components/notes"
+      ],
+      "decision": "Keep shared task identity and existing project membership; retain GPL metadata.",
+      "source_inventory": [
+        {
+          "source": "src-tauri/src/content_commands.rs",
+          "sha256": "d60cd5aac3e7bec7ff3728dcaf225e26102eb62355e80b4183cc01df3f768644",
+          "bytes": 12299
+        },
+        {
+          "source": "ui/src/components/library/ContentTransfer.test.tsx",
+          "sha256": "0863f329082b53f3190f56425f4c835cfa3513cb217d999ed22e2f38b4be3487",
+          "bytes": 2507
+        },
+        {
+          "source": "ui/src/components/library/ContentTransfer.tsx",
+          "sha256": "3c48d4b9b98575babf1c7b8d10fe97bb0b3bd94d499a4583e20c6739d86a732d",
+          "bytes": 2062
+        },
+        {
+          "source": "ui/src/components/library/DenseContent.test.tsx",
+          "sha256": "8739826f394c1385205ccb727e5bc11c78cc5d04567e08f097c5d4991bca7e1b",
+          "bytes": 2376
+        },
+        {
+          "source": "ui/src/components/library/Library.test.tsx",
+          "sha256": "8523487b7fc51804784f41452ab4ca2be10699d503e0da22651f69ae13a6bb28",
+          "bytes": 2978
+        },
+        {
+          "source": "ui/src/components/library/Library.tsx",
+          "sha256": "16cac4551822f686b4bd00a6c7b24c5db745394fb401c20d786432c6a3bd13ed",
+          "bytes": 3033
+        },
+        {
+          "source": "ui/src/components/notes/NoteEditor.test.tsx",
+          "sha256": "60d7eee5c66976895902bb2d11a02add29e38cfbfc3bdb219adc5bb5ca9f0f49",
+          "bytes": 24189
+        },
+        {
+          "source": "ui/src/components/notes/NoteEditor.tsx",
+          "sha256": "d7439ea38f8dca67e1274253dbd2c84ce509cd045ef856d74a4467ed6a21a23b",
+          "bytes": 3756
+        },
+        {
+          "source": "ui/src/components/notes/NotePreview.test.tsx",
+          "sha256": "d8b1c33e6b2d589ca0ab03aca13a4996da92bbc9c67b4efc9b35d119d5122ab2",
+          "bytes": 18451
+        },
+        {
+          "source": "ui/src/components/notes/NotePreview.tsx",
+          "sha256": "0921d7ea3d21fbb1a83a521c68c7d1e3039f3409fb5ffe46e17c9e3d3e659285",
+          "bytes": 1266
+        },
+        {
+          "source": "ui/src/components/notes/Notes.css",
+          "sha256": "a450c50fb1d4d1bba62f3b8ee54b26683278dacdfeb65b16b886ec7f3119f8e5",
+          "bytes": 2218
+        },
+        {
+          "source": "ui/src/components/notes/NotesList.reliability.test.tsx",
+          "sha256": "b7a21a2c943069236c76eb0b3f81924ab1956b457a5b0dc5c4ce7cf383e7166e",
+          "bytes": 4444
+        },
+        {
+          "source": "ui/src/components/notes/NotesList.test.tsx",
+          "sha256": "81390d17ab01f780b3400276a2fbd483460488c6e36d9aefd1e82797acb8a432",
+          "bytes": 32849
+        },
+        {
+          "source": "ui/src/components/notes/NotesList.tsx",
+          "sha256": "f412f854707a4bdd381ab12ce1fb8cb8370a32f96fe91a680e3a9fafbb7aaa9f",
+          "bytes": 8642
+        }
+      ],
+      "implementation_status": "adapted and integrated; see decision record for validation and limits"
+    },
+    "reminders": {
+      "backend": [
+        "src-tauri/src/reminder_store.rs",
+        "src-tauri/src/reliability_commands.rs"
+      ],
+      "ui": [
+        "ui/src/components/reminders",
+        "ui/src/services/reminderService.ts"
+      ],
+      "decision": "Persist idempotent delivery and occurrence-specific dismissal on existing connection.",
+      "source_inventory": [
+        {
+          "source": "src-tauri/src/reminder_store.rs",
+          "sha256": "f3a98013dbe47987cf864df081aa31ec21b40962821d2017a7cefa4139a28139",
+          "bytes": 13145
+        },
+        {
+          "source": "src-tauri/src/reliability_commands.rs",
+          "sha256": "4fe7f5649a10008330efd90eeba3d3fc5b5360894a6338d50fdd537e66599798",
+          "bytes": 8545
+        },
+        {
+          "source": "ui/src/components/reminders/ReminderManager.reliability.test.tsx",
+          "sha256": "406f95b60ed77351ce6b4e236773f761109751a2aba1e11cce6949c8c9097c16",
+          "bytes": 7983
+        },
+        {
+          "source": "ui/src/components/reminders/ReminderManager.test.tsx",
+          "sha256": "022761249d6e9e6204ece9efd8eee21d44a60b51b25d0fe27a7fd85e6ff27c76",
+          "bytes": 25613
+        },
+        {
+          "source": "ui/src/components/reminders/ReminderManager.tsx",
+          "sha256": "1db7239b47f65a5eae3bbffb9d7e2a900bb044701226f692259d037e56da91b5",
+          "bytes": 9437
+        },
+        {
+          "source": "ui/src/components/reminders/Reminders.css",
+          "sha256": "53db09716faa84b515ff30d29d80334c04dbd8eb642ffc751dcf8227a3a201af",
+          "bytes": 1365
+        },
+        {
+          "source": "ui/src/services/reminderService.ts",
+          "sha256": "2d9bd8999ed24e5916814520defee5649d0e873161a2d19c16eb5af6ad83303c",
+          "bytes": 1098
+        }
+      ],
+      "implementation_status": "adapted and integrated; see decision record for validation and limits"
+    },
+    "search": {
+      "backend": [
+        "src-tauri/src/search_store.rs",
+        "src-tauri/src/reliability_commands.rs"
+      ],
+      "ui": [
+        "ui/src/components/search",
+        "ui/src/services/searchService.ts"
+      ],
+      "decision": "Keep project-aware task search; adapt additional domains and filters rather than replace task semantics.",
+      "source_inventory": [
+        {
+          "source": "src-tauri/src/search_store.rs",
+          "sha256": "8a6163c11099e10296a80536b84760f2aeaa80d9174c11266052758b2545e0a6",
+          "bytes": 13218
+        },
+        {
+          "source": "src-tauri/src/reliability_commands.rs",
+          "sha256": "4fe7f5649a10008330efd90eeba3d3fc5b5360894a6338d50fdd537e66599798",
+          "bytes": 8545
+        },
+        {
+          "source": "ui/src/components/search/Search.a11y.test.tsx",
+          "sha256": "0b2c2deea1b4e5cde9650c9b86849251cdb81f9f3fb1e12bbe4b9de5963908a6",
+          "bytes": 453
+        },
+        {
+          "source": "ui/src/components/search/Search.css",
+          "sha256": "949c2c8b77b30e276f95ae2b77ba678cc438e31970e9c2cbb6b5c5894f76d438",
+          "bytes": 1676
+        },
+        {
+          "source": "ui/src/components/search/Search.perf.test.tsx",
+          "sha256": "8b38fd3a37350d63774f750333252e1f07e30ef65fe1ad464725e398a12218f1",
+          "bytes": 1198
+        },
+        {
+          "source": "ui/src/components/search/Search.reliability.test.tsx",
+          "sha256": "4bd4a0426b77f7db92150bf2790777bb4419d2150e477200fb7604718acbc55e",
+          "bytes": 4083
+        },
+        {
+          "source": "ui/src/components/search/Search.test.tsx",
+          "sha256": "d78728fa81e7244385ca244a580242083a9253f5a83c173b3de865dde9a19141",
+          "bytes": 1840
+        },
+        {
+          "source": "ui/src/components/search/Search.tsx",
+          "sha256": "ad3b0b2bfe41a612acbdd3507e0d3c3fed16becd67296989608303a6d4a93be4",
+          "bytes": 9282
+        },
+        {
+          "source": "ui/src/services/searchService.ts",
+          "sha256": "b45d4021bade389e7ca1421e0fca4f9c687ce83aa91431ad4a2b3ad863c87486",
+          "bytes": 2976
+        }
+      ],
+      "implementation_status": "adapted and integrated; see decision record for validation and limits"
+    },
+    "time_tracking": {
+      "backend": [
+        "src-tauri/src/activity_commands.rs"
+      ],
+      "ui": [
+        "ui/src/components/timetracking"
+      ],
+      "decision": "Attach task timers to shared task IDs; preserve project membership. Overall completion summary deferred.",
+      "source_inventory": [
+        {
+          "source": "src-tauri/src/activity_commands.rs",
+          "sha256": "f2afd63926417f76b38dd4f8f5726adc4da3db90ddcc6508c41f07120abc3c51",
+          "bytes": 6930
+        },
+        {
+          "source": "ui/src/components/timetracking/TimeTracking.css",
+          "sha256": "115720a9fde4d81547f6a0cefcd4f2cbd92e90a8290d9231a0e18daebd180698",
+          "bytes": 1898
+        },
+        {
+          "source": "ui/src/components/timetracking/TimeTrackingReport.test.tsx",
+          "sha256": "9dd7acf8ba9705a09f870f3adc4e0c53c3cef933ce4f4811a451d8ba5006b8e0",
+          "bytes": 18173
+        },
+        {
+          "source": "ui/src/components/timetracking/TimeTrackingReport.tsx",
+          "sha256": "d3d7a3af9dd6b49b4a2fc1deb06663410cfc8d7ab6425c7de8a43d36c9114bf8",
+          "bytes": 4362
+        },
+        {
+          "source": "ui/src/components/timetracking/TimerManager.reliability.test.tsx",
+          "sha256": "f3b07862098c60143fb0233616712ab1ab5bdf82dc4b07b0fbdf2cf7c9085819",
+          "bytes": 2413
+        },
+        {
+          "source": "ui/src/components/timetracking/TimerManager.test.tsx",
+          "sha256": "ee45bad8c204c1c3157e034c9c3175e89282f2e162b5f60c01aad27d6576f6d9",
+          "bytes": 23196
+        },
+        {
+          "source": "ui/src/components/timetracking/TimerManager.tsx",
+          "sha256": "1f83a88c3b241bfb557c57fc5f8d7e0cfe4f7d39d18fba8b80bfaf1418ddac8d",
+          "bytes": 6523
+        }
+      ],
+      "implementation_status": "adapted and integrated; see decision record for validation and limits"
+    },
+    "participants": {
+      "backend": [
+        "src-tauri/src/participant_commands.rs"
+      ],
+      "ui": [
+        "ui/src/components/participants"
+      ],
+      "decision": "Review CSV parsing and relational link transactions before import.",
+      "source_inventory": [
+        {
+          "source": "src-tauri/src/participant_commands.rs",
+          "sha256": "5ba5bf29cb19f58e02620d5bb6af24075487caa3d586815ae3bda3537ff3cab7",
+          "bytes": 6225
+        },
+        {
+          "source": "ui/src/components/participants/ParticipantManager.test.tsx",
+          "sha256": "bd732d6a564a3fd9d316e87ec22f49112bee06f9b83f6c3698277fcbcda1e8e3",
+          "bytes": 24518
+        },
+        {
+          "source": "ui/src/components/participants/ParticipantManager.tsx",
+          "sha256": "00da75c4f52a208fff4630d6318d31112f369207d4b89c6ed761bcfbb04e6b3b",
+          "bytes": 7941
+        },
+        {
+          "source": "ui/src/components/participants/Participants.css",
+          "sha256": "138259da9ccb33fdb14bb6e51d54a7dcb92d2a993f321dd63ade116d90bf72e1",
+          "bytes": 3275
+        }
+      ],
+      "implementation_status": "adapted and integrated; see decision record for validation and limits"
+    },
+    "holiday_feeds": {
+      "backend": [
+        "src-tauri/src/feed_commands.rs"
+      ],
+      "ui": [
+        "ui/src/components/categories/HolidayFeedManager.tsx",
+        "ui/src/services/holidayFeedService.ts"
+      ],
+      "decision": "User approved limited explicit-date/UTC ICS support; recurring/named-zone feeds rejected without discarding existing events.",
+      "source_inventory": [
+        {
+          "source": "src-tauri/src/feed_commands.rs",
+          "sha256": "3833fdc452caa612cc8b002e509ab4a4a6a5fa86e626abee4fd8e8f76cbfe8b2",
+          "bytes": 14761
+        },
+        {
+          "source": "ui/src/components/categories/HolidayFeedManager.tsx",
+          "sha256": "30b8db578e42c1c98555610bc923b5d7d2872381d6091b5938f5d029350f4b1d",
+          "bytes": 7724
+        },
+        {
+          "source": "ui/src/services/holidayFeedService.ts",
+          "sha256": "3fdfe6104eab991bb826e5dda7956341978785a14495dac132478d2d941df95e",
+          "bytes": 843
+        }
+      ],
+      "implementation_status": "adapted and integrated; see decision record for validation and limits"
+    },
+    "verification_packaging": {
+      "backend": [],
+      "ui": [
+        "scripts/native-acceptance",
+        "scripts/prealpha",
+        "ui/scripts/check-startup-budget.mjs",
+        "ui/scripts/check-startup-budget.test.mjs"
+      ],
+      "decision": "Adapt paths/branding; retain existing project workflow Docker verification. Historical acceptance artifacts are not evidence of the integrated app.",
+      "source_inventory": [
+        {
+          "source": "scripts/native-acceptance/Dockerfile",
+          "sha256": "151150348f5619d94ba46779ec3512a285437910ac943b1f1f1d926aad8a6a92",
+          "bytes": 543
+        },
+        {
+          "source": "scripts/native-acceptance/acceptance.py",
+          "sha256": "3bd4d42f4e76720cc9e5d5bf4e5eaa3862fd3ccc74a6ffacf46488ab1c18a710",
+          "bytes": 21116
+        },
+        {
+          "source": "scripts/native-acceptance/build.sh",
+          "sha256": "8730b2581707926230a6df765007788b0135ca1a08fede3e1c9fecada7ddf8bd",
+          "bytes": 506
+        },
+        {
+          "source": "scripts/native-acceptance/container.sh",
+          "sha256": "cbc4c0946d632666e41fcda007ff4ec93f32411f1f375261bae8882b7ab30925",
+          "bytes": 634
+        },
+        {
+          "source": "scripts/native-acceptance/run.sh",
+          "sha256": "f7b04f1f560d7e30e64237c1ae7a2c3cd5894a070e8eb80ae1fd408546c2862c",
+          "bytes": 641
+        },
+        {
+          "source": "scripts/prealpha/Dockerfile",
+          "sha256": "7d289a572ba7e5e40b4537abebf8186bcb5915f93f40054aaf4e51108a4f3a67",
+          "bytes": 503
+        },
+        {
+          "source": "scripts/prealpha/README.txt",
+          "sha256": "d541d4e5b4b78684664e81f4a0055c79e53ec55226e0b856732d1d0eff12a9f4",
+          "bytes": 2071
+        },
+        {
+          "source": "scripts/prealpha/install.sh",
+          "sha256": "a894a2eb08d4032f6810892ffbcc9bced602ac7275b6d978d938362d255ebd83",
+          "bytes": 1357
+        },
+        {
+          "source": "scripts/prealpha/launch.sh",
+          "sha256": "4cdcb9a61306d833ea6f24aee9b5a1dfba51407edf4d18b768ed6e412973fa07",
+          "bytes": 2615
+        },
+        {
+          "source": "scripts/prealpha/package.sh",
+          "sha256": "d78968fb7daf110803e32684a37727fffcb22285f29132ce9cab2e13cee259f6",
+          "bytes": 2476
+        },
+        {
+          "source": "scripts/prealpha/runtime-entrypoint.sh",
+          "sha256": "267da36b4dc5cdc739748c35dcb642904c9850226f57d438af1bcdc4037834f8",
+          "bytes": 170
+        },
+        {
+          "source": "ui/scripts/check-startup-budget.mjs",
+          "sha256": "3ec749a20211ac9487ea0f62fcdd706036170f19aaad1f63a0fccf57d4b3adb5",
+          "bytes": 2064
+        },
+        {
+          "source": "ui/scripts/check-startup-budget.test.mjs",
+          "sha256": "7ca8e07f8eff8468f9057d716742ce3a7e0c5698ef1947129064abd60b4ec9a5",
+          "bytes": 2094
+        }
+      ],
+      "implementation_status": "native gate extended and passed; packaging scripts adapted and syntax/help checked, no release package built"
+    }
+  }
+}

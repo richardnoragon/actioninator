@@ -2,7 +2,7 @@
 set -euo pipefail
 cd /app
 cargo test --manifest-path core/Cargo.toml --locked
-(cd ui && npm test -- --runInBand --coverage=false --silent --runTestsByPath src/help/Assistance.test.tsx src/components/tasks/TaskWorkspace.test.tsx src/components/tasks/TaskListView.test.tsx src/components/search/Search.perf.test.tsx)
+(cd ui && npm test -- --runInBand --coverage=false --silent --runTestsByPath src/help/Assistance.test.tsx src/components/tasks/TaskWorkspace.test.tsx src/components/tasks/TaskListView.test.tsx src/components/search/Search.perf.test.tsx src/components/calendar/Calendar.reliability.test.tsx src/components/calendar/Calendar.test.tsx src/components/calendar/CalendarControls.test.tsx src/components/calendar/CalendarContext.test.tsx src/components/calendar/EventForm.test.tsx src/components/calendar/RecurringForm.test.tsx src/components/calendar/RecurringForm.policies.test.tsx src/components/calendar/ExceptionForm.test.tsx src/components/calendar/EventExtras.test.tsx src/components/notes/NotesList.reliability.test.tsx src/components/library/ContentTransfer.test.tsx src/components/reminders/ReminderManager.reliability.test.tsx src/components/timetracking/TimerManager.reliability.test.tsx src/components/search/Search.reliability.test.tsx)
 (cd ui && npm run bundle:check)
 node scripts/integration/performance/run_regression_suite.js
 cargo build --manifest-path src-tauri/Cargo.toml --locked --features custom-protocol
@@ -17,8 +17,11 @@ printf 'PASS: binary database persistence across process restart and changed wor
 export XDG_DATA_HOME="$work/native-data"
 export WEBKIT_DISABLE_SANDBOX_THIS_IS_DANGEROUS=1
 export ACTIONINATOR_NATIVE_PROBE=1
+node /app/docker/feed-fixture.cjs &
+feed_fixture_pid=$!
+trap 'kill "$feed_fixture_pid" 2>/dev/null || true' EXIT
 set +e
-xvfb-run -a dbus-run-session -- timeout 35s /app/src-tauri/target/debug/calendar-todo-app > native.log 2>&1
+xvfb-run -a dbus-run-session -- timeout 55s /app/src-tauri/target/debug/calendar-todo-app > native.log 2>&1
 exit_code=$?
 set -e
 if [ "$exit_code" != 124 ]; then

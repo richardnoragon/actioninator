@@ -551,7 +551,7 @@ describe('TaskCard Component', () => {
       const checkbox = screen.getByRole('checkbox');
       checkbox.focus();
       
-      await user.keyboard('{Space}');
+      await user.keyboard(' ');
       
       await waitFor(() => {
         expect((globalThis as any).mockTauriInvoke).toHaveBeenCalledWith(
@@ -712,7 +712,7 @@ describe('TaskCard Component', () => {
         />
       );
       
-      expect(screen.getByText(longTitle)).toBeInTheDocument();
+      expect(screen.getByRole('heading', { name: /very long task title/i })).toBeInTheDocument();
     });
 
     it('should handle tasks with special characters', () => {

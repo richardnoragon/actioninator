@@ -312,14 +312,12 @@ describe('ExceptionForm Component', () => {
         />
       );
       
-      try {
-        await user.click(screen.getByText('Save Changes'));
-        await waitFor(() => {
-          expect(mockOnSubmit).toHaveBeenCalled();
-        });
-      } catch (error) {
-        expect(error).toBeDefined();
-      }
+      await user.click(screen.getByText('Save Changes'));
+      expect(await screen.findByRole('alert')).toHaveTextContent('Could not save the occurrence');
+      mockOnSubmit.mockResolvedValue(undefined);
+      await user.click(screen.getByText('Save Changes'));
+      await waitFor(() => expect(screen.queryByRole('alert')).not.toBeInTheDocument());
+      expect(mockOnSubmit).toHaveBeenCalledTimes(2);
 
       consoleError.mockRestore();
     });

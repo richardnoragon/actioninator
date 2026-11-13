@@ -18,10 +18,10 @@ export const CalendarControls = ({ onNavigate }: CalendarControlsProps): JSX.Ele
             newDate = addMonths(currentDate, -1);
             break;
           case 'timeGridWeek':
+          case 'listWeek':
             newDate = addWeeks(currentDate, -1);
             break;
           case 'timeGridDay':
-          case 'listWeek':
             newDate = addDays(currentDate, -1);
             break;
         }
@@ -32,10 +32,10 @@ export const CalendarControls = ({ onNavigate }: CalendarControlsProps): JSX.Ele
             newDate = addMonths(currentDate, 1);
             break;
           case 'timeGridWeek':
+          case 'listWeek':
             newDate = addWeeks(currentDate, 1);
             break;
           case 'timeGridDay':
-          case 'listWeek':
             newDate = addDays(currentDate, 1);
             break;
         }

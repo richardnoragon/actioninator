@@ -1,0 +1,84 @@
+{
+  "date": "2026-11-13",
+  "branch": "codex/actioninator-integration",
+  "base_commit": "6b645bb92bcae3ea1f9c7fb96f0f7fdaba806724",
+  "application_source_fingerprint": {
+    "algorithm": "SHA-256 over sorted nonignored application paths and file SHA-256 digests",
+    "files": 309,
+    "sha256": "15be36cdb760da898113467423cfeb5674c78a5706e1a153abb4929b9f4d7ab5"
+  },
+  "checks": {
+    "full_ui": {
+      "suites": 47,
+      "tests": 1171,
+      "passed": true
+    },
+    "rust_core": {
+      "tests": 42,
+      "passed": true
+    },
+    "clippy_warnings_denied": true,
+    "production_build": true,
+    "bundle_budget": true,
+    "native_development_container": {
+      "passed": true,
+      "os": "Debian GNU/Linux 12",
+      "coverage": [
+        "task/project UI and independent statuses",
+        "restart persistence",
+        "named-zone recurrence and cancellation",
+        "linked notes and indexed search",
+        "repeatable content import",
+        "participant links",
+        "timer reports",
+        "reminder persistence/dismissal",
+        "supported holiday feed and failed unsupported sync preservation",
+        "feed visibility"
+      ]
+    },
+    "documentation_validator": true,
+    "git_diff_check": true,
+    "packaging_scripts_syntax_and_help": true
+  },
+  "source_copy_preservation": {
+    "path": "/home/sproket01/Projects/coreinator",
+    "files": 364,
+    "mismatches": [],
+    "snapshot_sha256": "dfba003e0f9500fb3b797c57cfc6ca47c31da3efaf95eee393ea4333978100c7"
+  },
+  "logs": {
+    "ui": {
+      "local_path": "/tmp/actioninator-final-ui.log",
+      "sha256": "c3e5b890b5828022704dcb995ff663e3eade03ef6fab7c866549360aed995f40"
+    },
+    "core": {
+      "local_path": "/tmp/actioninator-final-core.log",
+      "sha256": "ee8ce5fdc08dcf44a85cf26554867cbb4cda22d4150e1f0458a21bc689c45f22"
+    },
+    "clippy": {
+      "local_path": "/tmp/actioninator-final-clippy.log",
+      "sha256": "b17a623f3b4d7017e3b37af9d9ae141c7592d8ba61e86b3576ab90a0a495423f"
+    },
+    "build_budget": {
+      "local_path": "/tmp/actioninator-final-build.log",
+      "sha256": "2166040403edc08ed0cd36c8c8bc9395efc0a9232bd8df8903bfd53228cdedc2"
+    },
+    "native": {
+      "local_path": "/tmp/actioninator-final-native.log",
+      "sha256": "ed02c0cdde6b7d5e306015b2ce6dcee82406a82bb2c8c0d60a77f9c54e0a42d1"
+    }
+  },
+  "limits": [
+    "Overall Library completion summary deferred by user",
+    "Holiday feeds intentionally exclude recurring/named-timezone ICS",
+    "One explicitly scheduled reminder per task/event; no automatic recurring occurrence reminders",
+    "Development packaging scripts integrated; no release package or runtime image built",
+    "Manual installer/accessibility acceptance not performed"
+  ],
+  "publication": {
+    "authorization": "User requested direct push to the default branch",
+    "repository": "https://github.com/richardnoragon/actioninator",
+    "target_branch": "master",
+    "source_copies_retained": true
+  }
+}

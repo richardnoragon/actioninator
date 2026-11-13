@@ -3,11 +3,6 @@ declare module '*.css' {
   export default css;
 }
 
-declare module '@fullcalendar/react' {
-  const FullCalendar: React.FC<any>;
-  export default FullCalendar;
-}
-
 declare module '@fullcalendar/daygrid' {
   const Plugin: any;
   export default Plugin;

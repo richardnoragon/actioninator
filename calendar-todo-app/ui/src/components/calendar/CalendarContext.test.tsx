@@ -253,7 +253,7 @@ describe('CalendarContext', () => {
           fireEvent.click(screen.getByTestId('update-date'));
           
           await waitFor(() => {
-            expect(screen.getByTestId('date-display')).toHaveTextContent('Mon Dec 25 2024');
+            expect(screen.getByTestId('date-display')).toHaveTextContent('Wed Dec 25 2024');
           });
         });
       });

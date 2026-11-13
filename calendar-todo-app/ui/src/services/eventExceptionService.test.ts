@@ -121,7 +121,7 @@ describe('Event Exception Service', () => {
       (globalThis as any).setMockResponse('update_event_exception', undefined);
 
       const result = await eventExceptionService.updateException(mockException);
-      expect(result).toBeNull();
+      expect(result).toBeUndefined();
     });
 
     it('should update exception to cancelled status', async () => {
@@ -135,7 +135,7 @@ describe('Event Exception Service', () => {
       (globalThis as any).setMockResponse('update_event_exception', undefined);
 
       const result = await eventExceptionService.updateException(mockException);
-      expect(result).toBeNull();
+      expect(result).toBeUndefined();
     });
 
     it('should handle error when exception not found', async () => {
@@ -199,7 +199,7 @@ describe('Event Exception Service', () => {
       (globalThis as any).setMockResponse('update_event_exception', undefined);
 
       const result = await eventExceptionService.updateException(mockException);
-      expect(result).toBeNull();
+      expect(result).toBeUndefined();
     });
   });
 
@@ -288,7 +288,7 @@ describe('Event Exception Service', () => {
       (globalThis as any).setMockResponse('delete_event_exception', undefined);
 
       const result = await eventExceptionService.deleteException(1);
-      expect(result).toBeNull();
+      expect(result).toBeUndefined();
     });
 
     it('should handle error when exception not found', async () => {

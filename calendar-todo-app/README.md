@@ -6,10 +6,10 @@ with the [repository overview](../README.md), [user guide](../USER_GUIDE.md) and
 
 ## Production structure
 
-- `core`: portable task/project persistence, embedded migrations and domain transactions.
+- `core`: portable task/project/calendar/Library persistence, embedded migrations and domain transactions.
 - `src-tauri`: real registered command wrappers, desktop startup and debug-only native probe.
-- `ui`: shared workspace, status/project boards, list/calendar and local user assistance.
-- `migrations`: preserved baseline and the project/context schema.
+- `ui`: shared workspace, status/project boards, calendar, Library and local user assistance.
+- `migrations`: preserved baseline, project/context schema and additive integration migrations.
 - `docker`: pinned Linux verification environment and real native UI workflow probes.
 - `src`: historical services/tests that are not automatically compiled into the portable core.
 

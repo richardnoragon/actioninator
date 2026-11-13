@@ -181,7 +181,7 @@ describe('Holiday Feed Service', () => {
 
       await expect(holidayFeedService.updateHolidayFeed(mockFeed))
         .resolves
-        .toBeNull();
+        .toBeUndefined();
     });
 
     it('should update only visibility status', async () => {
@@ -196,7 +196,7 @@ describe('Holiday Feed Service', () => {
 
       await expect(holidayFeedService.updateHolidayFeed(mockFeed))
         .resolves
-        .toBeNull();
+        .toBeUndefined();
     });
 
     it('should handle feed not found error', async () => {
@@ -251,7 +251,7 @@ describe('Holiday Feed Service', () => {
 
       await expect(holidayFeedService.deleteHolidayFeed(1))
         .resolves
-        .toBeNull();
+        .toBeUndefined();
     });
 
     it('should handle feed not found error', async () => {
@@ -293,7 +293,7 @@ describe('Holiday Feed Service', () => {
 
       await expect(holidayFeedService.syncHolidayFeed(1))
         .resolves
-        .toBeNull();
+        .toBeUndefined();
     });
 
     it('should handle feed not found during sync', async () => {

@@ -3,7 +3,8 @@
     "dev": "cd ui && npm run dev",
     "build": "cd ui && npm run build",
     "test": "cd ui && npm test",
-    "perf:regression": "node scripts/integration/performance/run_regression_suite.js"
+    "perf:regression": "node scripts/integration/performance/run_regression_suite.js",
+    "release:prealpha": "bash scripts/prealpha/package.sh"
   },
   "devDependencies": {
     "@tauri-apps/api": "^2.8.0",

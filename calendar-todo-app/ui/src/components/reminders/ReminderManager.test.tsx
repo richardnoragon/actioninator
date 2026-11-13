@@ -1,4 +1,4 @@
-import { act, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, render, screen, within, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { Reminder } from '../../services/reminderService';
 import { reminderService } from '../../services/reminderService';
@@ -9,7 +9,11 @@ jest.mock('../../services/reminderService');
 const mockReminderService = reminderService as jest.Mocked<typeof reminderService>;
 
 // Mock setInterval and clearInterval
-jest.useFakeTimers();
+async function renderReady(ui: Parameters<typeof render>[0]) {
+  let result!: ReturnType<typeof render>;
+  await act(async () => { result = render(ui); });
+  return result;
+}
 
 describe('ReminderManager', () => {
   const mockEventReminder: Reminder = {
@@ -52,18 +56,21 @@ describe('ReminderManager', () => {
   ];
 
   beforeEach(() => {
+    jest.useFakeTimers();
     jest.clearAllMocks();
     mockReminderService.getReminder.mockResolvedValue(null);
     mockReminderService.createReminder.mockResolvedValue(1);
     mockReminderService.updateReminder.mockResolvedValue();
+    mockReminderService.dismissReminder.mockResolvedValue();
     mockReminderService.deleteReminder.mockResolvedValue();
     mockReminderService.getPendingReminders.mockResolvedValue([]);
   });
 
   afterEach(() => {
-    jest.runOnlyPendingTimers();
+    cleanup();
+    jest.clearAllTimers();
+    jest.restoreAllMocks();
     jest.useRealTimers();
-    jest.useFakeTimers();
   });
 
   describe('Component Rendering', () => {
@@ -75,7 +82,7 @@ describe('ReminderManager', () => {
     });
 
     test('renders reminder form when itemType and itemId provided', async () => {
-      render(<ReminderManager itemType="EVENT" itemId={100} />);
+      await renderReady(<ReminderManager itemType="EVENT" itemId={100} />);
       
       await waitFor(() => {
         expect(screen.getByText('Reminder Settings')).toBeInTheDocument();
@@ -87,7 +94,7 @@ describe('ReminderManager', () => {
     test('loads existing reminder on mount', async () => {
       mockReminderService.getReminder.mockResolvedValue(mockEventReminder);
       
-      render(<ReminderManager itemType="EVENT" itemId={100} />);
+      await renderReady(<ReminderManager itemType="EVENT" itemId={100} />);
       
       await waitFor(() => {
         expect(mockReminderService.getReminder).toHaveBeenCalledWith('EVENT', 100);
@@ -97,7 +104,7 @@ describe('ReminderManager', () => {
     test('displays existing reminder settings correctly', async () => {
       mockReminderService.getReminder.mockResolvedValue(mockEventReminder);
       
-      render(<ReminderManager itemType="EVENT" itemId={100} />);
+      await renderReady(<ReminderManager itemType="EVENT" itemId={100} />);
       
       await waitFor(() => {
         const select = screen.getByDisplayValue('15 minutes before');
@@ -109,7 +116,7 @@ describe('ReminderManager', () => {
     test('creates default reminder when defaultReminder is true and none exists', async () => {
       mockReminderService.getReminder.mockResolvedValue(null);
       
-      render(<ReminderManager itemType="EVENT" itemId={100} defaultReminder={true} />);
+      await renderReady(<ReminderManager itemType="EVENT" itemId={100} defaultReminder={true} />);
       
       await waitFor(() => {
         expect(mockReminderService.createReminder).toHaveBeenCalledWith(
@@ -126,7 +133,7 @@ describe('ReminderManager', () => {
     test('does not show delete button for new reminders', async () => {
       mockReminderService.getReminder.mockResolvedValue(null);
       
-      render(<ReminderManager itemType="EVENT" itemId={100} />);
+      await renderReady(<ReminderManager itemType="EVENT" itemId={100} />);
       
       await waitFor(() => {
         expect(screen.getByText('Save')).toBeInTheDocument();
@@ -137,10 +144,10 @@ describe('ReminderManager', () => {
 
   describe('Reminder CRUD Operations', () => {
     test('creates new reminder with selected offset', async () => {
-      const user = userEvent.setup();
+      const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
       mockReminderService.getReminder.mockResolvedValue(null);
       
-      render(<ReminderManager itemType="TASK" itemId={200} />);
+      await renderReady(<ReminderManager itemType="TASK" itemId={200} />);
       
       await waitFor(() => {
         expect(screen.getByText('Reminder Settings')).toBeInTheDocument();
@@ -166,10 +173,10 @@ describe('ReminderManager', () => {
     });
 
     test('updates existing reminder', async () => {
-      const user = userEvent.setup();
+      const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
       mockReminderService.getReminder.mockResolvedValue(mockEventReminder);
       
-      render(<ReminderManager itemType="EVENT" itemId={100} />);
+      await renderReady(<ReminderManager itemType="EVENT" itemId={100} />);
       
       await waitFor(() => {
         expect(screen.getByDisplayValue('15 minutes before')).toBeInTheDocument();
@@ -194,10 +201,10 @@ describe('ReminderManager', () => {
     });
 
     test('deletes existing reminder', async () => {
-      const user = userEvent.setup();
+      const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
       mockReminderService.getReminder.mockResolvedValue(mockEventReminder);
       
-      render(<ReminderManager itemType="EVENT" itemId={100} />);
+      await renderReady(<ReminderManager itemType="EVENT" itemId={100} />);
       
       await waitFor(() => {
         expect(screen.getByText('Delete Reminder')).toBeInTheDocument();
@@ -213,11 +220,11 @@ describe('ReminderManager', () => {
     });
 
     test('calls onClose callback after saving', async () => {
-      const user = userEvent.setup();
+      const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
       const mockOnClose = jest.fn();
       mockReminderService.getReminder.mockResolvedValue(null);
       
-      render(<ReminderManager itemType="EVENT" itemId={100} onClose={mockOnClose} />);
+      await renderReady(<ReminderManager itemType="EVENT" itemId={100} onClose={mockOnClose} />);
       
       await waitFor(() => {
         expect(screen.getByText('Save')).toBeInTheDocument();
@@ -232,11 +239,11 @@ describe('ReminderManager', () => {
     });
 
     test('calls onClose callback after deleting', async () => {
-      const user = userEvent.setup();
+      const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
       const mockOnClose = jest.fn();
       mockReminderService.getReminder.mockResolvedValue(mockEventReminder);
       
-      render(<ReminderManager itemType="EVENT" itemId={100} onClose={mockOnClose} />);
+      await renderReady(<ReminderManager itemType="EVENT" itemId={100} onClose={mockOnClose} />);
       
       await waitFor(() => {
         expect(screen.getByText('Delete Reminder')).toBeInTheDocument();
@@ -255,7 +262,7 @@ describe('ReminderManager', () => {
     test('displays all available offset options', async () => {
       mockReminderService.getReminder.mockResolvedValue(null);
       
-      render(<ReminderManager itemType="EVENT" itemId={100} />);
+      await renderReady(<ReminderManager itemType="EVENT" itemId={100} />);
       
       await waitFor(() => {
         const select = screen.getByLabelText('Remind me:');
@@ -273,23 +280,23 @@ describe('ReminderManager', () => {
     test('has default selection of 15 minutes before', async () => {
       mockReminderService.getReminder.mockResolvedValue(null);
       
-      render(<ReminderManager itemType="EVENT" itemId={100} />);
+      await renderReady(<ReminderManager itemType="EVENT" itemId={100} />);
       
       await waitFor(() => {
         const select = screen.getByLabelText('Remind me:') as HTMLSelectElement;
-        expect(select.value).toBe('15 minutes before');
+        expect(select.value).toBe('15');
       });
     });
 
     test('updates trigger time when offset changes', async () => {
-      const user = userEvent.setup();
+      const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
       mockReminderService.getReminder.mockResolvedValue(mockEventReminder);
       
       // Mock Date to have predictable time calculations
       const mockDate = new Date('2024-01-01T12:00:00Z');
-      jest.spyOn(global, 'Date').mockImplementation(() => mockDate as any);
+      jest.setSystemTime(mockDate);
       
-      render(<ReminderManager itemType="EVENT" itemId={100} />);
+      await renderReady(<ReminderManager itemType="EVENT" itemId={100} />);
       
       await waitFor(() => {
         expect(screen.getByDisplayValue('15 minutes before')).toBeInTheDocument();
@@ -318,7 +325,7 @@ describe('ReminderManager', () => {
 
   describe('Pending Reminders and Notifications', () => {
     test('checks for pending reminders on mount', async () => {
-      render(<ReminderManager itemType="EVENT" itemId={100} />);
+      await renderReady(<ReminderManager itemType="EVENT" itemId={100} />);
       
       await waitFor(() => {
         expect(mockReminderService.getPendingReminders).toHaveBeenCalled();
@@ -328,21 +335,21 @@ describe('ReminderManager', () => {
     test('displays notification panel when pending reminders exist', async () => {
       mockReminderService.getPendingReminders.mockResolvedValue(mockPendingReminders);
       
-      render(<ReminderManager itemType="EVENT" itemId={100} />);
+      await renderReady(<ReminderManager itemType="EVENT" itemId={100} />);
       
       await waitFor(() => {
         expect(screen.getByText('Reminders')).toBeInTheDocument();
         expect(screen.getByText('Event')).toBeInTheDocument();
         expect(screen.getByText('Task')).toBeInTheDocument();
-        expect(screen.getByText('5 minutes before')).toBeInTheDocument();
-        expect(screen.getByText('1 hour before')).toBeInTheDocument();
+        expect(within(document.querySelector('.reminder-notifications') as HTMLElement).getByText('5 minutes before')).toBeInTheDocument();
+        expect(within(document.querySelector('.reminder-notifications') as HTMLElement).getByText('1 hour before')).toBeInTheDocument();
       });
     });
 
     test('displays dismiss buttons for each pending reminder', async () => {
       mockReminderService.getPendingReminders.mockResolvedValue(mockPendingReminders);
       
-      render(<ReminderManager itemType="EVENT" itemId={100} />);
+      await renderReady(<ReminderManager itemType="EVENT" itemId={100} />);
       
       await waitFor(() => {
         const dismissButtons = screen.getAllByText('Dismiss');
@@ -351,10 +358,10 @@ describe('ReminderManager', () => {
     });
 
     test('dismisses individual reminders', async () => {
-      const user = userEvent.setup();
+      const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
       mockReminderService.getPendingReminders.mockResolvedValue(mockPendingReminders);
       
-      render(<ReminderManager itemType="EVENT" itemId={100} />);
+      await renderReady(<ReminderManager itemType="EVENT" itemId={100} />);
       
       await waitFor(() => {
         expect(screen.getAllByText('Dismiss')).toHaveLength(2);
@@ -365,24 +372,19 @@ describe('ReminderManager', () => {
       await user.click(dismissButtons[0]);
       
       await waitFor(() => {
-        expect(mockReminderService.updateReminder).toHaveBeenCalledWith(
-          expect.objectContaining({
-            id: 3,
-            is_dismissed: true
-          })
-        );
+        expect(mockReminderService.dismissReminder).toHaveBeenCalledWith(3, mockPendingReminders[0].trigger_time);
       });
     });
 
     test('removes dismissed reminder from display', async () => {
-      const user = userEvent.setup();
+      const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
       mockReminderService.getPendingReminders.mockResolvedValue(mockPendingReminders);
       
-      render(<ReminderManager itemType="EVENT" itemId={100} />);
+      await renderReady(<ReminderManager itemType="EVENT" itemId={100} />);
       
       await waitFor(() => {
-        expect(screen.getByText('5 minutes before')).toBeInTheDocument();
-        expect(screen.getByText('1 hour before')).toBeInTheDocument();
+        expect(within(document.querySelector('.reminder-notifications') as HTMLElement).getByText('5 minutes before')).toBeInTheDocument();
+        expect(within(document.querySelector('.reminder-notifications') as HTMLElement).getByText('1 hour before')).toBeInTheDocument();
       });
       
       // Dismiss first reminder
@@ -390,17 +392,17 @@ describe('ReminderManager', () => {
       await user.click(dismissButtons[0]);
       
       await waitFor(() => {
-        expect(screen.queryByText('5 minutes before')).not.toBeInTheDocument();
-        expect(screen.getByText('1 hour before')).toBeInTheDocument();
+        expect(within(document.querySelector('.reminder-notifications') as HTMLElement).queryByText('5 minutes before')).not.toBeInTheDocument();
+        expect(within(document.querySelector('.reminder-notifications') as HTMLElement).getByText('1 hour before')).toBeInTheDocument();
       });
     });
 
     test('hides notification panel when all reminders are dismissed', async () => {
-      const user = userEvent.setup();
+      const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
       const singleReminder = [mockPendingReminders[0]];
       mockReminderService.getPendingReminders.mockResolvedValue(singleReminder);
       
-      render(<ReminderManager itemType="EVENT" itemId={100} />);
+      await renderReady(<ReminderManager itemType="EVENT" itemId={100} />);
       
       await waitFor(() => {
         expect(screen.getByText('Reminders')).toBeInTheDocument();
@@ -418,7 +420,7 @@ describe('ReminderManager', () => {
     test('sets up interval to check for pending reminders', async () => {
       const setIntervalSpy = jest.spyOn(global, 'setInterval');
       
-      render(<ReminderManager itemType="EVENT" itemId={100} />);
+      await renderReady(<ReminderManager itemType="EVENT" itemId={100} />);
       
       expect(setIntervalSpy).toHaveBeenCalledWith(expect.any(Function), 60000);
     });
@@ -426,14 +428,14 @@ describe('ReminderManager', () => {
     test('clears interval on unmount', async () => {
       const clearIntervalSpy = jest.spyOn(global, 'clearInterval');
       
-      const { unmount } = render(<ReminderManager itemType="EVENT" itemId={100} />);
+      const { unmount } = await renderReady(<ReminderManager itemType="EVENT" itemId={100} />);
       unmount();
       
       expect(clearIntervalSpy).toHaveBeenCalled();
     });
 
     test('checks pending reminders periodically', async () => {
-      render(<ReminderManager itemType="EVENT" itemId={100} />);
+      await renderReady(<ReminderManager itemType="EVENT" itemId={100} />);
       
       // Initial call
       expect(mockReminderService.getPendingReminders).toHaveBeenCalledTimes(1);
@@ -452,7 +454,7 @@ describe('ReminderManager', () => {
       mockReminderService.getReminder.mockRejectedValue(new Error('Failed to load'));
       const consoleSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
       
-      render(<ReminderManager itemType="EVENT" itemId={100} />);
+      await renderReady(<ReminderManager itemType="EVENT" itemId={100} />);
       
       await waitFor(() => {
         expect(consoleSpy).toHaveBeenCalledWith('Failed to load reminder:', expect.any(Error));
@@ -462,12 +464,12 @@ describe('ReminderManager', () => {
     });
 
     test('handles reminder saving errors', async () => {
-      const user = userEvent.setup();
+      const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
       mockReminderService.getReminder.mockResolvedValue(null);
       mockReminderService.createReminder.mockRejectedValue(new Error('Save failed'));
       const consoleSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
       
-      render(<ReminderManager itemType="EVENT" itemId={100} />);
+      await renderReady(<ReminderManager itemType="EVENT" itemId={100} />);
       
       await waitFor(() => {
         expect(screen.getByText('Save')).toBeInTheDocument();
@@ -484,12 +486,12 @@ describe('ReminderManager', () => {
     });
 
     test('handles reminder deletion errors', async () => {
-      const user = userEvent.setup();
+      const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
       mockReminderService.getReminder.mockResolvedValue(mockEventReminder);
       mockReminderService.deleteReminder.mockRejectedValue(new Error('Delete failed'));
       const consoleSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
       
-      render(<ReminderManager itemType="EVENT" itemId={100} />);
+      await renderReady(<ReminderManager itemType="EVENT" itemId={100} />);
       
       await waitFor(() => {
         expect(screen.getByText('Delete Reminder')).toBeInTheDocument();
@@ -509,7 +511,7 @@ describe('ReminderManager', () => {
       mockReminderService.getPendingReminders.mockRejectedValue(new Error('Check failed'));
       const consoleSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
       
-      render(<ReminderManager itemType="EVENT" itemId={100} />);
+      await renderReady(<ReminderManager itemType="EVENT" itemId={100} />);
       
       await waitFor(() => {
         expect(consoleSpy).toHaveBeenCalledWith('Failed to check reminders:', expect.any(Error));
@@ -519,12 +521,12 @@ describe('ReminderManager', () => {
     });
 
     test('handles dismiss reminder errors', async () => {
-      const user = userEvent.setup();
+      const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
       mockReminderService.getPendingReminders.mockResolvedValue(mockPendingReminders);
-      mockReminderService.updateReminder.mockRejectedValue(new Error('Dismiss failed'));
+      mockReminderService.dismissReminder.mockRejectedValue(new Error('Dismiss failed'));
       const consoleSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
       
-      render(<ReminderManager itemType="EVENT" itemId={100} />);
+      await renderReady(<ReminderManager itemType="EVENT" itemId={100} />);
       
       await waitFor(() => {
         expect(screen.getAllByText('Dismiss')).toHaveLength(2);
@@ -542,31 +544,31 @@ describe('ReminderManager', () => {
   });
 
   describe('Form Validation and Edge Cases', () => {
-    test('does not save when no reminder state exists', async () => {
-      const user = userEvent.setup();
+    test('saves the default draft only when Save is clicked', async () => {
+      const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
       mockReminderService.getReminder.mockResolvedValue(null);
       
-      // Mock the state to be null after load
-      render(<ReminderManager itemType="EVENT" itemId={100} />);
+      // Load an unsaved default draft.
+      await renderReady(<ReminderManager itemType="EVENT" itemId={100} />);
       
       await waitFor(() => {
         expect(screen.getByText('Save')).toBeInTheDocument();
       });
       
-      // Try to save without proper reminder state (edge case)
+      expect(mockReminderService.createReminder).not.toHaveBeenCalled();
       const saveButton = screen.getByText('Save');
       await user.click(saveButton);
       
-      // Should not call service if reminder state is invalid
-      expect(mockReminderService.createReminder).toHaveBeenCalled(); // Initially called for setup
+      // Explicit saving persists the draft.
+      expect(mockReminderService.createReminder).toHaveBeenCalled();
     });
 
     test('does not delete when no itemType or itemId', async () => {
-      const user = userEvent.setup();
+      const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
       // This is an edge case that shouldn't normally happen
       mockReminderService.getReminder.mockResolvedValue(mockEventReminder);
       
-      const { rerender } = render(<ReminderManager itemType="EVENT" itemId={100} />);
+      const { rerender } = await renderReady(<ReminderManager itemType="EVENT" itemId={100} />);
       
       await waitFor(() => {
         expect(screen.getByText('Delete Reminder')).toBeInTheDocument();
@@ -580,7 +582,7 @@ describe('ReminderManager', () => {
     });
 
     test('handles missing reminder ID in dismiss action', async () => {
-      const user = userEvent.setup();
+      const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
       const reminderWithoutId = [{
         item_type: 'EVENT' as const,
         item_id: 101,
@@ -591,7 +593,7 @@ describe('ReminderManager', () => {
       
       mockReminderService.getPendingReminders.mockResolvedValue(reminderWithoutId);
       
-      render(<ReminderManager itemType="EVENT" itemId={100} />);
+      await renderReady(<ReminderManager itemType="EVENT" itemId={100} />);
       
       await waitFor(() => {
         expect(screen.getByText('Dismiss')).toBeInTheDocument();
@@ -608,7 +610,7 @@ describe('ReminderManager', () => {
 
   describe('Component Lifecycle', () => {
     test('reloads reminder when itemType or itemId changes', async () => {
-      const { rerender } = render(<ReminderManager itemType="EVENT" itemId={100} />);
+      const { rerender } = await renderReady(<ReminderManager itemType="EVENT" itemId={100} />);
       
       await waitFor(() => {
         expect(mockReminderService.getReminder).toHaveBeenCalledWith('EVENT', 100);
@@ -623,10 +625,46 @@ describe('ReminderManager', () => {
     });
 
     test('does not load reminder when itemType or itemId is missing', async () => {
-      render(<ReminderManager itemType="EVENT" />);
+      await renderReady(<ReminderManager itemType="EVENT" />);
       
       // Should not attempt to load without both itemType and itemId
       expect(mockReminderService.getReminder).not.toHaveBeenCalled();
     });
+  });
+});
+describe('Reminder persistence regressions', () => {
+  beforeEach(() => {
+    jest.useFakeTimers();
+    jest.clearAllMocks();
+    mockReminderService.getReminder.mockResolvedValue(null);
+    mockReminderService.getPendingReminders.mockResolvedValue([]);
+    mockReminderService.createReminder.mockResolvedValue(25);
+    mockReminderService.updateReminder.mockResolvedValue();
+    mockReminderService.dismissReminder.mockResolvedValue();
+  });
+  afterEach(() => { cleanup(); jest.clearAllTimers(); jest.restoreAllMocks(); jest.useRealTimers(); });
+
+  test.each(['1 hour before', '1 day before'])('selects the persisted offset %s', async description => {
+    mockReminderService.getReminder.mockResolvedValue({ id: 25, item_type: 'TASK', item_id: 1,
+      trigger_time: new Date().toISOString(), offset_description: description, is_dismissed: false });
+    await renderReady(<ReminderManager itemType="TASK" itemId={1} />);
+    expect(screen.getByLabelText('Remind me:')).toHaveValue(description === '1 hour before' ? '60' : '1440');
+  });
+
+  test('retains the created id so saving a default reminder updates it', async () => {
+    const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
+    await renderReady(<ReminderManager itemType="TASK" itemId={1} defaultReminder />);
+    await user.click(screen.getByRole('button', { name: 'Save' }));
+    expect(mockReminderService.createReminder).toHaveBeenCalledTimes(1);
+    expect(mockReminderService.updateReminder).toHaveBeenCalledWith(expect.objectContaining({ id: 25 }));
+  });
+
+  test('clears notifications when a later poll returns no pending reminders', async () => {
+    mockReminderService.getPendingReminders.mockResolvedValueOnce([{ id: 1, item_type: 'TASK', item_id: 1,
+      trigger_time: new Date().toISOString(), offset_description: '15 minutes before', is_dismissed: false }]);
+    await renderReady(<ReminderManager />);
+    expect(screen.getByRole('button', { name: 'Dismiss' })).toBeInTheDocument();
+    await act(async () => { jest.advanceTimersByTime(60000); });
+    expect(screen.queryByRole('button', { name: 'Dismiss' })).not.toBeInTheDocument();
   });
 });

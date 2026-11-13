@@ -1,5 +1,5 @@
 import type { ChangeEvent } from 'react';
-import { useCallback, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Category, categoryService } from '../../services/categoryService';
 import { SearchResult, searchService } from '../../services/searchService';
 import './Search.css';
@@ -13,72 +13,68 @@ interface SearchFilters {
   priority?: number;
 }
 
-export function Search(): JSX.Element {  const [query, setQuery] = useState('');
+export function Search({ onSelect }: { onSelect?: (result: SearchResult) => void } = {}): JSX.Element {
+  const [query, setQuery] = useState('');
   const [filters, setFilters] = useState<SearchFilters>({});
   const [results, setResults] = useState<SearchResult[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
-  const [isSearching, setIsSearching] = useState(false);  useEffect(() => {
-    loadCategories();
+  const [isSearching, setIsSearching] = useState(false);
+  const [searchError, setSearchError] = useState('');
+  const [retry, setRetry] = useState(0);
+
+  useEffect(() => {
+    let current = true;
+    void categoryService.getCategories().then(loaded => {
+      if (current) setCategories(loaded);
+    }).catch(error => console.error('Failed to load categories:', error));
+    return () => { current = false; };
   }, []);
 
-  const loadCategories = async () => {
-    try {
-      const loadedCategories = await categoryService.getCategories();
-      setCategories(loadedCategories);
-    } catch (error) {
-      console.error('Failed to load categories:', error);
-    }
-  };
+  useEffect(() => {
+    let current = true;
+    setResults([]);
+    setSearchError('');
+    setIsSearching(false);
+    if (!query.trim()) return;
 
-  const handleSearch = useCallback(async () => {
-    if (!query.trim()) {
-      setResults([]);
-      return;
-    }
-
-    setIsSearching(true);
-    try {
-      let searchResults: SearchResult[];
-
-      if (!filters.type) {
-        searchResults = await searchService.searchAll(query);
-      } else if (filters.type === 'EVENT') {
-        searchResults = await searchService.searchEvents({
-          query,
-          startDate: filters.startDate,
-          endDate: filters.endDate,
-          categoryId: filters.categoryId,
-        });
-      } else if (filters.type === 'TASK') {
-        searchResults = await searchService.searchTasks({
-          query,
-          dueDateStart: filters.startDate,
-          dueDateEnd: filters.endDate,
-          categoryId: filters.categoryId,
-          status: filters.status,
-          priority: filters.priority,
-        });
-      } else {
-        searchResults = await searchService.searchNotes(query);
+    const timeoutId = setTimeout(async () => {
+      setIsSearching(true);
+      try {
+        let searchResults: SearchResult[];
+        switch (filters.type) {
+          case 'EVENT':
+            searchResults = await searchService.searchEvents({ query, startDate: filters.startDate,
+              endDate: filters.endDate, categoryId: filters.categoryId });
+            break;
+          case 'TASK':
+            searchResults = await searchService.searchTasks({ query, dueDateStart: filters.startDate,
+              dueDateEnd: filters.endDate, categoryId: filters.categoryId,
+              status: filters.status, priority: filters.priority });
+            break;
+          case 'NOTE':
+            searchResults = await searchService.searchNotes(query);
+            break;
+          default:
+            searchResults = await searchService.searchAll(query);
+        }
+        if (current) setResults(searchResults);
+      } catch (error) {
+        if (current) {
+          console.error('Search failed:', error);
+          setSearchError('Could not search. Please try again.');
+        }
+      } finally {
+        if (current) setIsSearching(false);
       }
-
-      setResults(searchResults);
-    } catch (error) {
-      console.error('Search failed:', error);
-    } finally {
-      setIsSearching(false);
-    }
-  }, [query, filters]);  useEffect(() => {
-    const timeoutId = setTimeout(handleSearch, 300);
-    return () => clearTimeout(timeoutId);
-  }, [handleSearch]);
+    }, 300);
+    return () => { current = false; clearTimeout(timeoutId); };
+  }, [query, filters, retry]);
 
   const handleResultClick = (result: SearchResult) => {
-    // We'll handle navigation in the parent component
-    console.log('Selected result:', result);
+    onSelect?.(result);
   };
 
-  const handleFilterChange = (key: keyof SearchFilters, value: any) => {
+  const handleFilterChange = <K extends keyof SearchFilters>(key: K, value: SearchFilters[K]) => {
     setFilters((prev: SearchFilters) => ({
       ...prev,
       [key]: value
@@ -201,8 +197,10 @@ export function Search(): JSX.Element {  const [query, setQuery] = useState('');
         )}
       </div>
 
+      {searchError && <div role="alert">{searchError} <button onClick={() => setRetry(value => value + 1)}>Retry search</button></div>}
+      {results.length >= 200 && <p role="status">Showing the first 200 matches. Refine your search or filters to find more specific results.</p>}
       <div className="search-results">
-        {isSearching ? (
+        {searchError ? null : isSearching ? (
           <div className="no-results">Searching...</div>
         ) : results.length === 0 ? (
           <div className="no-results">
@@ -213,6 +211,8 @@ export function Search(): JSX.Element {  const [query, setQuery] = useState('');
             <div
               key={`${result.itemType}-${result.id}`}
               className="search-result-item"
+              role="button" tabIndex={0}
+              onKeyDown={event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); handleResultClick(result); } }}
               onClick={() => handleResultClick(result)}
             >
               <div className="result-header">

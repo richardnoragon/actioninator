@@ -1,0 +1,40 @@
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { EventParticipants } from './EventExtras';
+import { participantService } from '../../services/participantService';
+jest.mock('../../services/participantService');
+const service=jest.mocked(participantService);
+const alice={id:1,name:'Alice'};
+beforeEach(()=>{
+ jest.resetAllMocks();
+ service.getParticipants.mockResolvedValue([alice]);
+ service.getEventParticipants.mockResolvedValue([]);
+ service.addParticipantToEvent.mockResolvedValue(undefined);
+ service.removeParticipantFromEvent.mockResolvedValue(undefined);
+});
+it('retains a failed link selection for retry and does not unlink a participant on failed removal',async()=>{
+ render(<EventParticipants eventId={7} />);
+ await screen.findByRole('option',{name:'Alice'});
+ fireEvent.change(screen.getByLabelText('Add participant'),{target:{value:'1'}});
+ service.addParticipantToEvent.mockRejectedValueOnce(new Error('locked'));
+ fireEvent.click(screen.getByText('Link participant'));
+ expect(await screen.findByRole('alert')).toHaveTextContent('Could not update participants');
+ expect(screen.getByLabelText('Add participant')).toHaveValue('1');
+ fireEvent.click(screen.getByText('Link participant'));
+ expect(await screen.findByText('Unlink Alice')).toBeInTheDocument();
+ expect(service.addParticipantToEvent).toHaveBeenLastCalledWith(7,1);
+ service.removeParticipantFromEvent.mockRejectedValueOnce(new Error('locked'));
+ fireEvent.click(screen.getByText('Unlink Alice'));
+ await screen.findByRole('alert');expect(screen.getByText('Unlink Alice')).toBeInTheDocument();
+ fireEvent.click(screen.getByText('Unlink Alice'));
+ await waitFor(()=>expect(screen.queryByText('Unlink Alice')).not.toBeInTheDocument());
+});
+it('ignores an old event participant response after selecting another event',async()=>{
+ let resolve!:(people:typeof alice[])=>void;
+ service.getEventParticipants.mockReturnValueOnce(new Promise(done=>{resolve=done;}));
+ const view=render(<EventParticipants eventId={7} />);
+ service.getEventParticipants.mockResolvedValueOnce([]);
+ view.rerender(<EventParticipants eventId={8} />);
+ await screen.findByRole('option',{name:'Alice'});
+ await act(async()=>resolve([alice]));
+ expect(screen.queryByText('Unlink Alice')).not.toBeInTheDocument();
+});

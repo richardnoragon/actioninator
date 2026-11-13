@@ -22,12 +22,7 @@ jest.mock('./TaskForm', () => {
             id="task-form-title"
             data-testid="task-form-title" 
             defaultValue={props.task?.title || ''}
-            onChange={(e) => {
-              if (props.onSubmit) {
-                const updatedTask = { ...props.task, title: (e.target as HTMLInputElement).value };
-                props.onSubmit(updatedTask);
-              }
-            }}
+
           />
           <label htmlFor="task-form-due-date">Due Date</label>
           <input 
@@ -37,7 +32,7 @@ jest.mock('./TaskForm', () => {
           />
           <button 
             data-testid="save-task-button" 
-            onClick={() => props.onSubmit && props.onSubmit(props.task)}
+            onClick={() => props.onSubmit && props.onSubmit({ ...props.task, title: (document.getElementById('task-form-title') as HTMLInputElement).value }).catch(() => {})}
           >
             Save Task
           </button>
@@ -54,11 +49,13 @@ jest.mock('./TaskForm', () => {
 });
 
 describe('TaskCalendarView Component', () => {
-  const user = userEvent.setup();
+  const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
+  afterEach(() => jest.useRealTimers());
 
   beforeEach(() => {
     (globalThis as any).resetMocks();
     jest.clearAllMocks();
+    jest.useFakeTimers({ now: new Date('2024-01-15T12:00:00') });
     
     // Setup default mock responses
     (globalThis as any).setMockResponse('get_tasks', []);
@@ -510,7 +507,7 @@ describe('TaskCalendarView Component', () => {
       
       // Check that all days of current month are present
       for (let i = 1; i <= daysInMonth; i++) {
-        expect(screen.getByText(i.toString())).toBeInTheDocument();
+        expect(screen.getAllByText(i.toString()).length).toBeGreaterThan(0);
       }
     });
 
@@ -752,7 +749,7 @@ describe('TaskCalendarView Component', () => {
       const largeTasks: Task[] = Array.from({ length: 100 }, (_, i) => ({
         id: i + 1,
         title: `Task ${i + 1}`,
-        due_date: `2024-01-${(i % 28) + 1}`,
+        due_date: `2024-01-${String((i % 28) + 1).padStart(2,'0')}`,
         priority: (i % 5) + 1,
         status: i % 3 === 0 ? 'COMPLETED' : 'PENDING'
       }));

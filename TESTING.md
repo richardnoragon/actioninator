@@ -19,7 +19,7 @@ Docker store, use `docker build --output type=cacheonly -f docker/Dockerfile .` 
 
 The script checks the portable core, selected UI suites, production build/bundle
 budgets, performance scenarios, the real binary across restart and the embedded
-WebView's real task/project writes. Native probes use temporary databases. The debug-
+WebView's real task/project writes plus recurrence, note/search/import, participant, timer, reminder and local-feed IPC checks. Native probes use temporary databases. The debug-
 only `ACTIONINATOR_NATIVE_PROBE` flag creates synthetic data; the verifier isolates it
 under a disposable data home. The normal application does not enable that flag.
 
@@ -64,3 +64,22 @@ Check local links, template coverage and placeholder leakage with the repository
 validator: `python3 scripts/docs/check_documents.py` from repository root. Reusable source templates intentionally
 retain generic examples; active project documents must contain real project content.
 Do not mark missing license/contact decisions or manual acceptance as complete.
+
+## Integrated feature verification
+
+Run the complete UI suite with `npm test -- --runInBand --coverage=false` from
+`calendar-todo-app/ui`. Core coverage includes named-zone DST boundaries and per-series
+policies, month-end fallback, rollback/restart, note links/imports, timer idempotence,
+participant CSV and search indexing, alongside the original task/project workflow suite.
+
+The native probe reaches its final marker only after the added real IPC checks pass.
+`docker/feed-fixture.cjs` serves supported and unsupported ICS samples on loopback inside
+the disposable test container; verification does not download personal calendar feeds.
+Source copies and personal databases are not used as test fixtures.
+
+Development packaging scripts are syntax/help checked separately. A packaged runtime image
+or installer acceptance is not inferred from the native development verification.
+
+The [integration validation record](docs/validation/integration-2026-11-13.json) records
+the completed application source fingerprint, passing checks, preserved source snapshot
+and remaining release limits.

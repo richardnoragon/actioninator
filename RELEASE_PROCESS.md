@@ -44,3 +44,14 @@ Retain candidate artifacts and verified pre-upgrade backups. Rollback restores a
 backup with the matching earlier binary and explicitly loses later edits; do not
 invent a destructive automatic down-migration. Collect feedback, triage regressions
 and publish maintenance changes through the same evidence/approval process.
+
+## Integrated development preview tooling
+
+`cd calendar-todo-app && npm run release:prealpha` prepares a new Linux x86_64 Docker/X11
+preview directory after the current-source Docker verification gate passes. The script
+refuses existing output paths, records binary/source hashes, includes GPL text and the
+matching nonignored project sources, and uses a Debian 12 runtime matching the builder ABI.
+Its isolated profile supports prior pre-alpha profile locations without moving user data.
+This is development packaging; it does not resolve the candidate-version or independent
+installer/signing acceptance decisions above. No preview is built merely by integrating
+these scripts.

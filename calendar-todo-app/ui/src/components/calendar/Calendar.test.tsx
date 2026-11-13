@@ -205,7 +205,7 @@ describe('Calendar Component', () => {
       consoleSpy.mockRestore();
     });
 
-    it('should load recurring event instances', async () => {
+    it('uses backend-expanded recurring instances without expanding twice', async () => {
       const baseEvent = {
         id: 1,
         title: 'Recurring Meeting',
@@ -221,13 +221,14 @@ describe('Calendar Component', () => {
         { ...baseEvent, id: 3, start_time: '2024-01-29T09:00:00', end_time: '2024-01-29T10:00:00' }
       ];
 
-      global.setMockResponse('get_events_in_range', [baseEvent]);
+      global.setMockResponse('get_events_in_range', recurringInstances);
       global.setMockResponse('expand_recurring_events', recurringInstances);
 
       render(<Calendar />);
 
       await waitFor(() => {
-        expect(global.mockTauriInvoke).toHaveBeenCalledWith('expand_recurring_events', expect.any(Object));
+        expect(screen.getAllByText('Recurring Meeting')).toHaveLength(2);
+        expect(global.mockTauriInvoke).not.toHaveBeenCalledWith('expand_recurring_events', expect.any(Object));
       });
     });
   });
@@ -443,7 +444,7 @@ describe('Calendar Component', () => {
       };
 
       global.setMockResponse('get_events_in_range', [recurringEvent]);
-      global.setMockResponse('create_exception', undefined);
+      global.setMockResponse('create_event_exception', undefined);
 
       render(<Calendar />);
 
@@ -455,7 +456,7 @@ describe('Calendar Component', () => {
       await user.click(screen.getByTestId('save-exception-button'));
 
       await waitFor(() => {
-        expect(global.mockTauriInvoke).toHaveBeenCalledWith('create_exception', expect.any(Object));
+        expect(global.mockTauriInvoke).toHaveBeenCalledWith('create_event_exception', expect.any(Object));
       });
     });
 
@@ -667,7 +668,7 @@ describe('Calendar Component', () => {
       };
 
       global.setMockResponse('get_events_in_range', [recurringEvent]);
-      global.setMockError('create_exception', 'Failed to create exception');
+      global.setMockError('create_event_exception', 'Failed to create exception');
 
       const consoleSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
 

@@ -5,6 +5,7 @@ import { RecurringRule } from '../../services/recurringService';
 import { RecurringForm } from './RecurringForm';
 
 interface EventFormProps {
+  busy?: boolean;
   event?: Event & { recurring_rule?: RecurringRule };
   onSubmit: (event: Event, recurringRule?: RecurringRule) => Promise<void>;
   onCancel: () => void;
@@ -12,6 +13,7 @@ interface EventFormProps {
 
 export const EventForm = ({
   event,
+  busy = false,
   onSubmit,
   onCancel,
 }: EventFormProps): JSX.Element => {
@@ -29,13 +31,28 @@ export const EventForm = ({
   const [recurringRule, setRecurringRule] = useState<RecurringRule | undefined>(
     event?.recurring_rule
   );
+  const localValue = (value: string) => {
+    const date = new Date(value);
+    if (Number.isNaN(date.getTime())) return '';
+    return `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,'0')}-${String(date.getDate()).padStart(2,'0')}T${String(date.getHours()).padStart(2,'0')}:${String(date.getMinutes()).padStart(2,'0')}`;
+  };
+  const [localStart, setLocalStart] = useState(() => localValue(formData.start_time));
+  const [localEnd, setLocalEnd] = useState(() => localValue(formData.end_time));
+  const [submitError, setSubmitError] = useState('');
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    await onSubmit(formData, recurringRule);
+    setSubmitError('');
+    try {
+      await onSubmit(recurringRule ? { ...formData, local_start_time: localStart, local_end_time: localEnd } : formData, recurringRule);
+    } catch {
+      setSubmitError('Could not save the event. Your draft is retained; please retry.');
+    }
   };
 
   return (
     <form onSubmit={handleSubmit} className="event-form">
+      {submitError && <p role="alert">{submitError}</p>}
+      <fieldset disabled={busy} style={{ border: 0, padding: 0, margin: 0 }}>
       <div className="form-group">
         <label htmlFor="title">Title *</label>
         <input
@@ -72,8 +89,8 @@ export const EventForm = ({
         <input
           type="datetime-local"
           id="start_time"
-          value={formData.start_time.slice(0, 16)}
-          onChange={(e: React.ChangeEvent<HTMLInputElement>) => setFormData({ ...formData, start_time: new Date(e.target.value).toISOString() })}
+          value={localStart}
+          onChange={(e: React.ChangeEvent<HTMLInputElement>) => { setLocalStart(e.target.value); if(e.target.value) setFormData({ ...formData, start_time: new Date(e.target.value).toISOString() }); }}
           required
         />
       </div>
@@ -83,8 +100,8 @@ export const EventForm = ({
         <input
           type="datetime-local"
           id="end_time"
-          value={formData.end_time.slice(0, 16)}
-          onChange={(e: React.ChangeEvent<HTMLInputElement>) => setFormData({ ...formData, end_time: new Date(e.target.value).toISOString() })}
+          value={localEnd}
+          onChange={(e: React.ChangeEvent<HTMLInputElement>) => { setLocalEnd(e.target.value); if(e.target.value) setFormData({ ...formData, end_time: new Date(e.target.value).toISOString() }); }}
           required
         />
       </div>
@@ -123,6 +140,7 @@ export const EventForm = ({
         <button type="submit">{event ? 'Update' : 'Create'}</button>
         <button type="button" onClick={onCancel}>Cancel</button>
       </div>
+      </fieldset>
     </form>
   );
 };

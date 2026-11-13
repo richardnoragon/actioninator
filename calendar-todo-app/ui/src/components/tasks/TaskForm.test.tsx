@@ -60,8 +60,8 @@ describe('TaskForm Component', () => {
       expect(screen.getByDisplayValue('Test Task')).toBeInTheDocument();
       expect(screen.getByDisplayValue('Test task description')).toBeInTheDocument();
       expect(screen.getByDisplayValue('2024-01-31')).toBeInTheDocument();
-      expect(screen.getByDisplayValue('2')).toBeInTheDocument();
-      expect(screen.getByDisplayValue('IN_PROGRESS')).toBeInTheDocument();
+      expect(screen.getByLabelText(/priority/i)).toHaveValue('2');
+      expect(screen.getByLabelText(/status/i)).toHaveValue('IN_PROGRESS');
     });
 
     it('should render Create button for new tasks', () => {
@@ -358,9 +358,9 @@ describe('TaskForm Component', () => {
       render(<TaskForm onSubmit={mockOnSubmit} onCancel={mockOnCancel} />);
       
       expect(screen.getByRole('option', { name: /highest/i })).toBeInTheDocument();
-      expect(screen.getByRole('option', { name: /high/i })).toBeInTheDocument();
+      expect(screen.getByRole('option', { name: /^high$/i })).toBeInTheDocument();
       expect(screen.getByRole('option', { name: /medium/i })).toBeInTheDocument();
-      expect(screen.getByRole('option', { name: /low/i })).toBeInTheDocument();
+      expect(screen.getByRole('option', { name: /^low$/i })).toBeInTheDocument();
       expect(screen.getByRole('option', { name: /lowest/i })).toBeInTheDocument();
     });
 
@@ -387,14 +387,12 @@ describe('TaskForm Component', () => {
       
       await user.type(screen.getByLabelText(/title/i), 'Error Test');
       
-      try {
-        await user.click(screen.getByRole('button', { name: /create/i }));
-        await waitFor(() => {
-          expect(mockOnSubmit).toHaveBeenCalled();
-        });
-      } catch (error) {
-        expect(error).toBeDefined();
-      }
+      await user.click(screen.getByRole('button', { name: /create/i }));
+      expect(await screen.findByRole('alert')).toHaveTextContent('Could not save the task');
+      expect(screen.getByLabelText(/title/i)).toHaveValue('Error Test');
+      mockOnSubmit.mockResolvedValue(undefined);
+      await user.click(screen.getByRole('button', { name: /create/i }));
+      await waitFor(() => expect(screen.queryByRole('alert')).not.toBeInTheDocument());
 
       consoleError.mockRestore();
     });

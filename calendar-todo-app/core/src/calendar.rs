@@ -34,44 +34,35 @@ impl Database {
         Ok(())
     }
     pub fn search_entities(&self, query: &str, kind: Option<&str>) -> Result<Value> {
+        if query.len() > 1024 {
+            return Err(fail("VALIDATION", "Search text is limited to 1024 bytes"));
+        }
         let mut found = Vec::new();
-        let needle = query.to_lowercase();
         if kind.is_none() || kind == Some("TASK") {
             found.extend(self.search(query)?.as_array().unwrap().iter().cloned());
         }
-        if kind.is_none() || kind == Some("EVENT") {
-            let all=rows(&self.conn,"SELECT id,title,description,start_time AS date,category_id,priority,'EVENT' AS item_type FROM events ORDER BY start_time,id")?;
-            found.extend(
-                all.as_array()
-                    .unwrap()
-                    .iter()
-                    .filter(|v| {
-                        format!(
-                            "{} {}",
-                            v["title"].as_str().unwrap_or(""),
-                            v["description"].as_str().unwrap_or("")
-                        )
-                        .to_lowercase()
-                        .contains(&needle)
-                    })
-                    .cloned(),
-            );
+        for domain in ["EVENT", "NOTE"] {
+            if kind.is_none() || kind == Some(domain) {
+                let results = self
+                    .search_extended(
+                        query,
+                        crate::search_store::SearchFilter {
+                            kind: Some(domain.into()),
+                            ..Default::default()
+                        },
+                    )
+                    .map_err(|e| fail("SEARCH", e))?;
+                for result in results {
+                    found.push(
+                        serde_json::to_value(result).map_err(|e| fail("SEARCH", e.to_string()))?,
+                    );
+                }
+            }
         }
-        if kind.is_none() || kind == Some("NOTE") {
-            let all=rows(&self.conn,"SELECT id,substr(content,1,80) AS title,content AS description,created_at AS date,'NOTE' AS item_type FROM notes ORDER BY id")?;
-            found.extend(
-                all.as_array()
-                    .unwrap()
-                    .iter()
-                    .filter(|v| {
-                        v["description"]
-                            .as_str()
-                            .unwrap_or("")
-                            .to_lowercase()
-                            .contains(&needle)
-                    })
-                    .cloned(),
-            );
+        // Task-specific filtering uses all matches before applying project status.
+        // The combined UI result set is bounded; domain filters can refine it.
+        if kind.is_none() {
+            found.truncate(200);
         }
         Ok(json!(found))
     }

@@ -1,0 +1,72 @@
+{
+  "date": "2026-11-13",
+  "branch": "codex/actioninator-integration",
+  "integration_base": "actioninator:6b645bb",
+  "source": "/home/sproket01/Projects/coreinator",
+  "source_preserved": true,
+  "license": "GPL-3.0-only; user authorized alignment for imported code they own",
+  "data": "test data only; no migration requested",
+  "stage_1": {
+    "approved": true,
+    "scope": [
+      "calendar navigation and weekly Agenda movement",
+      "visible-range event loading",
+      "draft retention and retry after write failure",
+      "retain acknowledged saves after refresh failure",
+      "discard stale range responses",
+      "prevent duplicate event submissions"
+    ],
+    "task_project_backend": "preserved",
+    "implementation_status": "implemented and validated locally"
+  },
+  "stage_2": {
+    "implementation_status": "implemented",
+    "recurrence_timezone": "named IANA timezone; preserve series local time across DST",
+    "timezone_default": "computer named timezone; editable per series",
+    "dst_policy": "ask during series creation and persist selected handling of nonexistent and repeated local times",
+    "monthly_missing_date": "last day of month, without drifting the anchor day",
+    "duration_mode": "creator chooses elapsed or wall-clock for each series"
+  },
+  "deferred_features": [
+    "overall completed-task Library summary"
+  ],
+  "backups": "/tmp/actioninator-integration-20261113T102039Z; source archives omit ignored build dependencies and release artifacts; originals retained",
+  "publication": "User authorized committing and pushing the integration directly to actioninator/master on 2026-11-13; source copies retained. See Git history for the publication commit.",
+  "validation": {
+    "full_ui_tests": "1171 passed across 47 suites on completed source",
+    "rust_core_tests": "42 passed including named-zone/date-line and original task/project regressions",
+    "rust_clippy": "passed with warnings denied",
+    "production_build_and_bundle_budget": "passed",
+    "native_verification": "passed in Debian 12 development container, read-only source mount and disposable databases; real UI/task workflows plus recurrence, cancellation, notes/search/content import, participants, timers, reminders and loopback feed checks",
+    "packaging": "scripts syntax/help checked; runtime image/release package not created",
+    "manual_desktop_acceptance": "not performed"
+  },
+  "library_summary": "deferred by user",
+  "holiday_feed_scope": "explicit-date/all-day and UTC; reject recurring/named-timezone ICS and retain prior events on failure",
+  "source_preservation": {
+    "source": "/home/sproket01/Projects/coreinator",
+    "compared_archive": "/tmp/actioninator-integration-20261113T102039Z/coreinator-source.tar.gz",
+    "files_compared": 364,
+    "mismatches": [],
+    "snapshot_sha256": "dfba003e0f9500fb3b797c57cfc6ca47c31da3efaf95eee393ea4333978100c7"
+  },
+  "implemented_features": [
+    "calendar reliability",
+    "named-zone recurrence and occurrence exceptions",
+    "linked notes and Library",
+    "categories and JSON content transfer",
+    "persistent reminder inbox",
+    "manual/task/event timers and reports",
+    "participants, CSV and event links",
+    "indexed note/event search with project-aware task filtering",
+    "limited explicit-date/UTC holiday feeds",
+    "development packaging scripts and integrated native verification"
+  ],
+  "github_tips_verified": {
+    "actioninator": "6b645bb92bcae3ea1f9c7fb96f0f7fdaba806724",
+    "coreinator_python": "3e5e2a3a73a9adb0edbb28c1e4b2b0ab6368af36",
+    "date": "2026-11-13",
+    "actioninator_base_matches_remote": true
+  },
+  "validation_record": "docs/validation/integration-2026-11-13.json"
+}

@@ -9,7 +9,7 @@ import React, {
 import catalog from "./content.json";
 import gplText from "./gpl-3.0.txt?raw";
 import "./Assistance.css";
-type View = "tasks" | "calendar" | "search";
+type View = "tasks" | "calendar" | "search" | "library";
 type Facts = {
   loaded: boolean;
   projects: number;

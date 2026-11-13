@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen, within, waitFor } from '@testing-library/react';
 import type { TimeEntry } from '../../services/timeTrackingService';
 import { timeTrackingService } from '../../services/timeTrackingService';
 import { TimeTrackingReport } from './TimeTrackingReport';
@@ -101,7 +101,7 @@ describe('TimeTrackingReport', () => {
       render(<TimeTrackingReport />);
       
       await waitFor(() => {
-        expect(screen.getByText('MANUAL')).toBeInTheDocument();
+        expect(screen.getAllByText('MANUAL')[0]).toBeInTheDocument();
         expect(screen.getByText('POMODORO')).toBeInTheDocument();
         expect(screen.getByText('COUNTDOWN')).toBeInTheDocument();
       });
@@ -132,15 +132,15 @@ describe('TimeTrackingReport', () => {
       await waitFor(() => {
         // MANUAL: 5400 seconds = 1h 30m
         expect(screen.getByText('MANUAL:')).toBeInTheDocument();
-        expect(screen.getByText('1h 30m')).toBeInTheDocument();
+        expect(within(document.querySelector('.report-summary') as HTMLElement).getByText('1h 30m')).toBeInTheDocument();
         
         // POMODORO: 1500 seconds = 0h 25m
         expect(screen.getByText('POMODORO:')).toBeInTheDocument();
-        expect(screen.getByText('0h 25m')).toBeInTheDocument();
+        expect(within(document.querySelector('.report-summary') as HTMLElement).getByText('0h 25m')).toBeInTheDocument();
         
         // COUNTDOWN: 3600 seconds = 1h 0m
         expect(screen.getByText('COUNTDOWN:')).toBeInTheDocument();
-        expect(screen.getByText('1h 0m')).toBeInTheDocument();
+        expect(within(document.querySelector('.report-summary') as HTMLElement).getByText('1h 0m')).toBeInTheDocument();
       });
     });
 
@@ -203,7 +203,7 @@ describe('TimeTrackingReport', () => {
       render(<TimeTrackingReport />);
       
       await waitFor(() => {
-        expect(screen.getByText('9h 0m')).toBeInTheDocument();
+        expect(within(screen.getByText('Total Time:').parentElement!).getByText('9h 0m')).toBeInTheDocument();
       });
     });
 
@@ -224,7 +224,7 @@ describe('TimeTrackingReport', () => {
       render(<TimeTrackingReport />);
       
       await waitFor(() => {
-        expect(screen.getByText('1h 37m')).toBeInTheDocument();
+        expect(within(screen.getByText('Total Time:').parentElement!).getByText('1h 37m')).toBeInTheDocument();
       });
     });
 
@@ -252,7 +252,7 @@ describe('TimeTrackingReport', () => {
       
       await waitFor(() => {
         // Total should be 1h 15m
-        expect(screen.getByText('1h 15m')).toBeInTheDocument();
+        expect(within(screen.getByText('Total Time:').parentElement!).getByText('1h 15m')).toBeInTheDocument();
         // MANUAL group should also be 1h 15m
         expect(screen.getByText('MANUAL:')).toBeInTheDocument();
       });
@@ -265,7 +265,7 @@ describe('TimeTrackingReport', () => {
       
       await waitFor(() => {
         // Should format dates in locale-specific format
-        expect(screen.getByText(/Jan 1, 2024/)).toBeInTheDocument();
+        expect(screen.getAllByText(/Jan 1, 2024/)[0]).toBeInTheDocument();
       });
     });
 
@@ -274,7 +274,7 @@ describe('TimeTrackingReport', () => {
       
       await waitFor(() => {
         // Should show "to" between start and end times
-        expect(screen.getByText(/to/)).toBeInTheDocument();
+        expect(screen.getAllByText(/^to /)[0]).toBeInTheDocument();
       });
     });
 
@@ -306,8 +306,8 @@ describe('TimeTrackingReport', () => {
       render(<TimeTrackingReport />);
       
       await waitFor(() => {
-        expect(screen.getByText(/Dec 31, 2024/)).toBeInTheDocument();
-        expect(screen.getByText(/Jan 1, 2025/)).toBeInTheDocument();
+        expect(screen.getAllByText(text => text.startsWith(new Date(entriesWithDifferentDates[0].start_time).toLocaleDateString(undefined,{year:'numeric',month:'short',day:'numeric'}))).length).toBeGreaterThan(0);
+        expect(screen.getAllByText(text => text.startsWith('to '+new Date(entriesWithDifferentDates[0].end_time!).toLocaleDateString(undefined,{year:'numeric',month:'short',day:'numeric'}))).length).toBeGreaterThan(0);
       });
     });
   });
@@ -317,7 +317,7 @@ describe('TimeTrackingReport', () => {
       render(<TimeTrackingReport />);
       
       await waitFor(() => {
-        const manualEntry = screen.getByText('MANUAL');
+        const manualEntry = screen.getAllByText('MANUAL')[0];
         expect(manualEntry).toHaveClass('entry-type');
         
         const pomodoroEntry = screen.getByText('POMODORO');
@@ -507,7 +507,7 @@ describe('TimeTrackingReport', () => {
       await waitFor(() => {
         expect(screen.getByText('Time Tracking Summary')).toBeInTheDocument();
         // Should calculate total correctly for large dataset
-        expect(screen.getByText('500h 0m')).toBeInTheDocument(); // 1000 * 0.5 hours
+        expect(within(screen.getByText('Total Time:').parentElement!).getByText('500h 0m')).toBeInTheDocument(); // 1000 * 0.5 hours
       });
     });
 
