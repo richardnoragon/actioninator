@@ -1,6 +1,6 @@
 .timer-manager {
   padding: 1rem;
-  background: white;
+  background: var(--ui-surface);
   border-radius: 4px;
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
 }
@@ -15,7 +15,7 @@
 .timer-controls select {
   width: 200px;
   padding: 0.5rem;
-  border: 1px solid #ddd;
+  border: 1px solid var(--ui-border);
   border-radius: 4px;
 }
 
@@ -31,7 +31,7 @@
   font-weight: 500;
   font-family: monospace;
   padding: 1rem;
-  background: #f8f9fa;
+  background: var(--ui-bg);
   border-radius: 4px;
   min-width: 200px;
   text-align: center;
@@ -58,7 +58,7 @@
 /* Time Tracking Report Styles */
 .time-tracking-report {
   padding: 1rem;
-  background: white;
+  background: var(--ui-surface);
   border-radius: 4px;
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
 }
@@ -79,7 +79,7 @@
   justify-content: space-between;
   align-items: center;
   padding: 0.5rem;
-  background: #f8f9fa;
+  background: var(--ui-bg);
   border-radius: 4px;
 }
 
@@ -95,7 +95,7 @@
 
 .entry-item {
   padding: 0.75rem;
-  border: 1px solid #ddd;
+  border: 1px solid var(--ui-border);
   border-radius: 4px;
 }
 
@@ -118,5 +118,5 @@
   display: flex;
   gap: 1rem;
   font-size: 0.9em;
-  color: #666;
+  color: var(--ui-muted);
 }

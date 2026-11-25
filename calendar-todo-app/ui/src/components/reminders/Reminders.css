@@ -5,7 +5,7 @@
 
 .reminder-form {
   padding: 1rem;
-  background: white;
+  background: var(--ui-surface);
   border-radius: 4px;
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
 }
@@ -27,7 +27,7 @@
 .form-group select {
   width: 100%;
   padding: 0.5rem;
-  border: 1px solid #ddd;
+  border: 1px solid var(--ui-border);
   border-radius: 4px;
 }
 
@@ -42,7 +42,7 @@
   top: 1rem;
   right: 1rem;
   width: 300px;
-  background: white;
+  background: var(--ui-surface);
   border-radius: 4px;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
   z-index: 1000;
@@ -51,8 +51,8 @@
 .reminder-notifications h3 {
   margin: 0;
   padding: 1rem;
-  background: #f8f9fa;
-  border-bottom: 1px solid #ddd;
+  background: var(--ui-bg);
+  border-bottom: 1px solid var(--ui-border);
   border-radius: 4px 4px 0 0;
 }
 
@@ -85,5 +85,5 @@
 
 .reminder-content span:last-child {
   font-size: 0.9em;
-  color: #666;
+  color: var(--ui-muted);
 }

@@ -16,7 +16,7 @@
   flex: 1;
   padding: 0.5rem;
   font-size: 1rem;
-  border: 1px solid #ccc;
+  border: 1px solid var(--ui-border);
   border-radius: 4px;
 }
 
@@ -25,7 +25,7 @@
   gap: 1rem;
   flex-wrap: wrap;
   padding: 1rem;
-  background: #f5f5f5;
+  background: var(--ui-subtle);
   border-radius: 4px;
 }
 
@@ -38,7 +38,7 @@
 .filter-group select,
 .filter-group input[type="date"] {
   padding: 0.25rem 0.5rem;
-  border: 1px solid #ccc;
+  border: 1px solid var(--ui-border);
   border-radius: 4px;
 }
 
@@ -52,7 +52,7 @@
 
 .search-result-item {
   padding: 1rem;
-  background: white;
+  background: var(--ui-surface);
   border: 1px solid #e0e0e0;
   border-radius: 4px;
   cursor: pointer;
@@ -98,19 +98,19 @@
 }
 
 .result-description {
-  color: #666;
+  color: var(--ui-muted);
   margin-bottom: 0.5rem;
 }
 
 .result-meta {
   font-size: 0.9rem;
-  color: #666;
+  color: var(--ui-muted);
   display: flex;
   gap: 0.5rem;
 }
 
 .no-results {
   text-align: center;
-  color: #666;
+  color: var(--ui-muted);
   padding: 2rem;
 }

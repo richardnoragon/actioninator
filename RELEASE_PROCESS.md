@@ -51,7 +51,8 @@ and publish maintenance changes through the same evidence/approval process.
 preview directory after the current-source Docker verification gate passes. The script
 refuses existing output paths, records binary/source hashes, includes GPL text and the
 matching nonignored project sources, and uses a Debian 12 runtime matching the builder ABI.
-Its isolated profile supports prior pre-alpha profile locations without moving user data.
+The 0.1.0-dev.2 testing package uses a dedicated developer-test profile and seeds fictional
+data only when the profile has no content; it never automatically selects a legacy profile.
 This is development packaging; it does not resolve the candidate-version or independent
 installer/signing acceptance decisions above. No preview is built merely by integrating
 these scripts.

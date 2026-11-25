@@ -1,5 +1,6 @@
 import { Suspense, lazy, useEffect, useState } from "react";
 import "./App.css";
+import { InterfaceSettings, PreferencesProvider, WindowPreferences } from "./interface/Preferences";
 import { AssistanceProvider } from "./help/Assistance";
 import { CalendarProvider } from "./components/calendar/CalendarContext";
 import {
@@ -69,10 +70,13 @@ function App(): JSX.Element {
   };
 
   return (
-    <CalendarProvider>
+    <PreferencesProvider>
+      <WindowPreferences />
+      <CalendarProvider>
       <AssistanceProvider navigate={setCurrentView} currentView={currentView}>
         <div className="app">
           <div className="app-header">
+            <InterfaceSettings />
             <div className="view-selector">
               <button
                 className={currentView === "calendar" ? "active" : ""}
@@ -102,6 +106,7 @@ function App(): JSX.Element {
         </div>
       </AssistanceProvider>
     </CalendarProvider>
+    </PreferencesProvider>
   );
 }
 

@@ -1,8 +1,8 @@
 .task-workspace {
   padding: 1rem;
   max-width: 100%;
-  color: #18212f;
-  background: #f6f8fb;
+  color: var(--ui-text);
+  background: var(--ui-bg);
   min-height: 80vh;
 }
 .workspace-toolbar,
@@ -24,11 +24,11 @@
 .task-workspace button {
   font: inherit;
   padding: 0.45rem;
-  border: 1px solid #8b98a8;
+  border: 1px solid var(--ui-border);
   border-radius: 5px;
   max-width: 100%;
-  color: #18212f;
-  background: white;
+  color: var(--ui-text);
+  background: var(--ui-surface);
 }
 .task-workspace button {
   cursor: pointer;
@@ -42,8 +42,8 @@
   outline-offset: 2px;
 }
 .workspace-board {
-  background: white;
-  border: 1px solid #b9c3cf;
+  background: var(--ui-surface);
+  border: 1px solid var(--ui-border);
   border-radius: 8px;
   padding: 0.8rem;
   margin: 0.7rem 0;
@@ -67,8 +67,8 @@
 }
 .workspace-column {
   flex: 0 0 315px;
-  background: #eef2f7;
-  border: 1px solid #b9c3cf;
+  background: var(--ui-subtle);
+  border: 1px solid var(--ui-border);
   padding: 0.6rem;
   min-height: 180px;
 }
@@ -79,9 +79,9 @@
 .workspace-card {
   padding: 0.6rem;
   margin: 0.6rem 0;
-  border: 1px solid #a7b4c5;
+  border: 1px solid var(--ui-border);
   border-radius: 6px;
-  background: white;
+  background: var(--ui-surface);
   overflow-wrap: anywhere;
 }
 .workspace-card h4 {
@@ -90,7 +90,7 @@
 }
 .workspace-card-meta {
   font-size: 0.85rem;
-  color: #39495c;
+  color: var(--ui-muted);
 }
 .workspace-card-actions {
   display: flex;
@@ -121,7 +121,7 @@
   z-index: 1000;
 }
 .workspace-dialog {
-  background: white;
+  background: var(--ui-surface);
   padding: 1.4rem;
   border-radius: 8px;
   max-width: 580px;
@@ -171,8 +171,8 @@
   height: 148px;
   overflow: auto;
   padding: 0.7rem;
-  border: 1px solid #a7b4c5;
-  background: white;
+  border: 1px solid var(--ui-border);
+  background: var(--ui-surface);
   margin-bottom: 8px;
   border-radius: 6px;
 }
@@ -213,13 +213,13 @@
   overflow-x: auto;
 }
 .workspace-calendar-grid > section {
-  border: 1px solid #a7b4c5;
-  background: white;
+  border: 1px solid var(--ui-border);
+  background: var(--ui-surface);
   min-height: 170px;
   padding: 0.4rem;
 }
 .workspace-calendar-grid .outside-month {
-  background: #e8edf4;
+  background: var(--ui-subtle);
 }
 .workspace-calendar-grid h3 {
   margin: 0.2rem;

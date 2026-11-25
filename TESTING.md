@@ -83,3 +83,16 @@ or installer acceptance is not inferred from the native development verification
 The [integration validation record](docs/validation/integration-2026-11-13.json) records
 the completed application source fingerprint, passing checks, preserved source snapshot
 and remaining release limits.
+
+## Shareable sample-data testing build
+
+Run `bash calendar-todo-app/scripts/prealpha/package.sh` from the repository root.
+The current version is `0.1.0-dev.2`. This builds and verifies the current source,
+exports a runtime image to `runtime-image.tar.gz`, and includes the desktop launcher,
+matching source archive, SHA256 checksums, manifest, and verification log under `releases/`.
+Send the complete generated folder (or archive it) to the tester; generated images do not
+belong in Git. The launcher requires a Linux x86_64 X11/XWayland desktop and Docker.
+
+The Docker gate runs the interface-preference tests, all portable-core tests including
+atomic/idempotent sample seeding, and a real native startup against an empty sample profile.
+The normal native IPC workflow gate runs separately with its own disposable profile.

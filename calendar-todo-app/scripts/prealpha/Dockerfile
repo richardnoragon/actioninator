@@ -7,5 +7,6 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 COPY actioninator /opt/actioninator/actioninator
 COPY LICENSE.md /opt/actioninator/LICENSE.md
 COPY runtime-entrypoint.sh /opt/actioninator/entrypoint.sh
+ENV ACTIONINATOR_SAMPLE_DATA=1
 ENV GDK_BACKEND=x11 LIBGL_ALWAYS_SOFTWARE=1 WEBKIT_DISABLE_DMABUF_RENDERER=1
 ENTRYPOINT ["/opt/actioninator/entrypoint.sh"]

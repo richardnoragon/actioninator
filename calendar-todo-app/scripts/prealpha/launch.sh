@@ -2,18 +2,9 @@
 set -euo pipefail
 umask 077
 release_dir=$(cd -- "$(dirname -- "$0")" && pwd)
-image='actioninator-prealpha:0.1.0-dev.1'
-# Reuse existing pre-alpha libraries without moving SQLite files.
-profile=${ACTIONINATOR_PREALPHA_PROFILE:-${ACTION_INATOR_PREALPHA_PROFILE:-${CORE_INATOR_PREALPHA_PROFILE:-}}}
-if [[ -z "$profile" ]]; then
-  data_root=${XDG_DATA_HOME:-$HOME/.local/share}
-  profile="$data_root/actioninator-prealpha/profile"
-  if [[ ! -d "$profile" && -d "$data_root/action-inator-prealpha/profile" ]]; then
-    profile="$data_root/action-inator-prealpha/profile"
-  elif [[ ! -d "$profile" && -d "$data_root/core-inator-prealpha/profile" ]]; then
-    profile="$data_root/core-inator-prealpha/profile"
-  fi
-fi
+image='actioninator-prealpha:0.1.0-dev.2'
+# Dedicated developer-test profile; never auto-select a personal/older library.
+profile=${ACTIONINATOR_TEST_PROFILE:-${ACTIONINATOR_PREALPHA_PROFILE:-${XDG_DATA_HOME:-$HOME/.local/share}/actioninator-developer-test/profile}}
 mkdir -p "$profile/logs"
 profile=$(cd "$profile" && pwd)
 exec >>"$profile/logs/launcher.log" 2>&1

@@ -16,6 +16,7 @@ pub mod feed_commands;
 pub mod participant_commands;
 pub mod reminder_commands;
 pub mod reminder_store;
+mod sample_data;
 pub mod search_store;
 
 const BASE: &str = include_str!("../../migrations/001_initial_schema.sql");

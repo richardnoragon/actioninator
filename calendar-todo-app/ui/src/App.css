@@ -8,7 +8,7 @@
 .app-header {
   margin-bottom: 1rem;
   padding: 0.5rem;
-  background: #fff;
+  background: var(--ui-surface);
   border-radius: 8px;
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
 }
@@ -21,16 +21,16 @@
 
 .view-selector button {
   padding: 0.5rem 1rem;
-  border: 1px solid var(--fc-border-color, #ddd);
+  border: 1px solid var(--fc-border-color, var(--ui-border));
   border-radius: 4px;
-  background: #fff;
+  background: var(--ui-surface);
   cursor: pointer;
   font-size: 1rem;
   transition: all 0.2s;
 }
 
 .view-selector button:hover {
-  background: #f8f9fa;
+  background: var(--ui-bg);
 }
 
 .view-selector button.active {
@@ -43,22 +43,22 @@
   display: flex;
   gap: 0.5rem;
   padding: 0.5rem;
-  border-left: 1px solid var(--fc-border-color, #ddd);
+  border-left: 1px solid var(--fc-border-color, var(--ui-border));
   margin-left: 1rem;
 }
 
 .task-view-selector button {
   padding: 0.5rem 1rem;
-  border: 1px solid var(--fc-border-color, #ddd);
+  border: 1px solid var(--fc-border-color, var(--ui-border));
   border-radius: 4px;
-  background: #fff;
+  background: var(--ui-surface);
   cursor: pointer;
   font-size: 0.9rem;
   transition: all 0.2s;
 }
 
 .task-view-selector button:hover {
-  background: #f8f9fa;
+  background: var(--ui-bg);
 }
 
 .task-view-selector button.active {
@@ -74,6 +74,6 @@
   height: 100vh;
   width: 100%;
   font-size: 1.5rem;
-  color: #333;
-  background-color: #f8f9fa;
+  color: var(--ui-text);
+  background-color: var(--ui-bg);
 }

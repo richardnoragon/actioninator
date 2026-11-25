@@ -6,6 +6,10 @@ Changes are recorded by delivery. An Unreleased entry is not a published release
 
 ### Added
 
+- Fictional first-launch sample library and a shareable 0.1.0-dev.2 Docker testing package with an isolated profile and native sample-startup verification.
+
+- Tools → Interface preferences with Light/Dark/System themes, consistent dialog/menu typography, saved task-table columns and sorting, desktop window geometry, and validated settings import/export. English remains the supported interface language.
+
 - Integrated named-zone recurrence with explicit per-series gap/fold/duration choices and month-end fallback.
 - Calendar navigation, visible-range loading, retained drafts and stale-response/duplicate-write protection.
 - Library notes/categories/content transfer, shared task/event links, reminders, timers and participants.

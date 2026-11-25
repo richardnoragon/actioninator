@@ -9,6 +9,8 @@ import {
 } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import TaskWorkspace from "./TaskWorkspace";
+import { PreferencesProvider } from "../../interface/Preferences";
+import { defaults, SETTINGS_KEY } from "../../interface/settings";
 import { workspaceService, Workspace } from "../../services/workspaceService";
 jest.mock("../../services/workspaceService", () => ({
   ...jest.requireActual("../../services/workspaceService"),
@@ -267,4 +269,24 @@ it("does not let a delayed refresh overwrite a newer saved snapshot", async () =
   expect(
     screen.getByRole("article", { name: "Saved task, Alpha" }),
   ).toBeInTheDocument();
+});
+
+
+it('renders saved table columns and persists header sorting without changing task data', async () => {
+  const data = fixture();
+  data.tasks.push({ ...data.tasks[0], id: 2, title: 'Another task', priority: 1 });
+  data.contexts.push({ ...data.contexts[0], task_id: 2 });
+  load.mockResolvedValue(data);
+  localStorage.setItem(SETTINGS_KEY, JSON.stringify({ ...defaults, listLayout: 'table', columns: ['priority', 'title'], sortBy: 'title' }));
+  render(<PreferencesProvider><TaskWorkspace initialView="list" /></PreferencesProvider>);
+  const table = await screen.findByRole('table');
+  const headers = within(table).getAllByRole('columnheader');
+  expect(headers.map(h => h.textContent)).toEqual(['Priority', 'Title ↑']);
+  expect(within(table).getAllByRole('row')[1]).toHaveTextContent('Another task');
+  await userEvent.click(within(headers[0]).getByRole('button'));
+  expect(headers[0]).toHaveAttribute('aria-sort', 'ascending');
+  await userEvent.click(within(headers[0]).getByRole('button'));
+  expect(within(table).getAllByRole('row')[1]).toHaveTextContent('Shared task');
+  expect(JSON.parse(localStorage.getItem(SETTINGS_KEY)!)).toMatchObject({ sortBy: 'priority', sortDirection: 'desc' });
+  expect(mutate).not.toHaveBeenCalled();
 });

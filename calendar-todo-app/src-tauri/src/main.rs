@@ -548,7 +548,10 @@ fn main() {
                 .ok_or("Could not determine application data directory")?
                 .data_dir()
                 .join("calendar_todo.db");
-            let db = Database::open(path).map_err(|e| format!("{}: {}", e.code, e.message))?;
+            let mut db = Database::open(path).map_err(|e| format!("{}: {}", e.code, e.message))?;
+            if std::env::var("ACTIONINATOR_SAMPLE_DATA").as_deref() == Ok("1") {
+                db.seed_sample_data().map_err(|e| format!("{}: {}", e.code, e.message))?;
+            }
             app.manage(Store(Mutex::new(db)));
             Ok(())
         })

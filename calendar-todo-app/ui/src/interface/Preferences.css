@@ -1,0 +1,143 @@
+:root {
+  font-family:
+    system-ui,
+    -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    sans-serif;
+  font-size: 16px;
+  color-scheme: light;
+  --ui-bg: #f6f8fb;
+  --ui-surface: #fff;
+  --ui-subtle: #f0f2f5;
+  --ui-text: #18212f;
+  --ui-muted: #526174;
+  --ui-border: #8b98a8;
+  --ui-accent: #1649b1;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --ui-bg: #151b24;
+  --ui-surface: #202936;
+  --ui-subtle: #2c3746;
+  --ui-text: #edf2fa;
+  --ui-muted: #bdcadb;
+  --ui-border: #718299;
+  --ui-accent: #8bb9ff;
+  --fc-border-color: #718299;
+  --fc-neutral-bg-color: #2c3746;
+  --fc-list-event-hover-bg-color: #2c3746;
+  --fc-page-bg-color: #202936;
+  --fc-neutral-text-color: #bdcadb;
+}
+body {
+  margin: 0;
+  background: var(--ui-bg);
+  color: var(--ui-text);
+}
+button,
+input,
+select,
+textarea,
+summary {
+  font-family: inherit;
+  font-size: 1rem;
+}
+dialog,
+[role="dialog"],
+.modal,
+.event-form-modal,
+.task-form-modal,
+.interface-tools {
+  font-family: inherit;
+  font-size: 1rem;
+}
+:is(dialog, [role="dialog"], .modal, .event-form-modal, .task-form-modal)
+  :is(button, input, select, textarea, label),
+.interface-tools :is(button, summary) {
+  font-family: inherit !important;
+  font-size: 1rem !important;
+}
+.interface-tools {
+  position: relative;
+  padding: 0.5rem;
+}
+.interface-tools summary {
+  cursor: pointer;
+}
+.interface-tools details > button {
+  margin-top: 0.5rem;
+}
+.interface-dialog {
+  width: min(42rem, calc(100vw - 4rem));
+  max-height: 85vh;
+  overflow: auto;
+  border: 1px solid var(--ui-border);
+  border-radius: 0.5rem;
+  padding: 1.5rem;
+  color: var(--ui-text);
+  background: var(--ui-surface);
+}
+.interface-dialog::backdrop {
+  background: #0008;
+}
+.interface-dialog label {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 0.75rem 0;
+  flex-wrap: wrap;
+}
+.interface-dialog :is(button, select, input) {
+  padding: 0.45rem;
+  color: var(--ui-text);
+  background: var(--ui-surface);
+  border: 1px solid var(--ui-border);
+  border-radius: 0.25rem;
+}
+.interface-dialog button {
+  cursor: pointer;
+  margin-right: 0.5rem;
+}
+.interface-dialog button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.interface-dialog fieldset {
+  margin: 1rem 0;
+  border: 1px solid var(--ui-border);
+}
+.interface-column {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.interface-column label {
+  flex: 1;
+}
+.interface-dialog :focus-visible {
+  outline: 3px solid var(--ui-accent);
+  outline-offset: 2px;
+}
+.workspace-table-scroll {
+  overflow: auto;
+  max-height: 70vh;
+}
+.workspace-table {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--ui-surface);
+}
+.workspace-table :is(th, td) {
+  text-align: left;
+  padding: 0.6rem;
+  border-bottom: 1px solid var(--ui-border);
+}
+.workspace-table th {
+  position: sticky;
+  top: 0;
+  background: var(--ui-subtle);
+}
+.workspace-table td button {
+  margin: 0.2rem;
+}

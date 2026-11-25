@@ -16,6 +16,7 @@ import {
   workspaceService,
 } from "../../services/workspaceService";
 import "./TaskWorkspace.css";
+import { usePreferences } from "../../interface/Preferences";
 import { useAssistance } from "../../help/Assistance";
 
 function Modal({
@@ -90,6 +91,7 @@ export default function TaskWorkspace({
   initialView = "status",
 }: { initialView?: "status" | "projects" | "list" | "calendar" } = {}) {
   const assistance = useAssistance();
+  const { settings: preferences, update: updatePreferences } = usePreferences();
   const [data, setData] = useState<Workspace | null>(null);
   const [selected, setSelected] = useState<number[] | null>(initialSelection);
   const [mode, setMode] = useState<"status" | "projects" | "list" | "calendar">(
@@ -878,12 +880,14 @@ export default function TaskWorkspace({
       )
       .sort(
         (a, b) =>
-          (a.due_date || "9999").localeCompare(b.due_date || "9999") ||
-          a.id - b.id,
+          ((preferences.sortBy === 'priority' ? a.priority - b.priority :
+            preferences.sortBy === 'title' ? a.title.localeCompare(b.title) :
+            (a.due_date || "9999").localeCompare(b.due_date || "9999")) *
+            (preferences.sortDirection === 'asc' ? 1 : -1)) || a.id - b.id,
       );
-  }, [data, selected, search, filter]);
+  }, [data, selected, search, filter, preferences.sortBy, preferences.sortDirection]);
   const rowHeight = 156,
-    virtual = mode === "list" && filteredTasks.length > 40,
+    virtual = mode === "list" && preferences.listLayout === "cards" && filteredTasks.length > 40,
     start = virtual
       ? Math.min(
           Math.max(0, filteredTasks.length - 12),
@@ -1229,7 +1233,7 @@ export default function TaskWorkspace({
               ))}
             </div>
           )}
-          {mode === "list" && (
+          {mode === "list" && preferences.listLayout === "cards" && (
             <div
               className="workspace-list"
               role="list"
@@ -1270,6 +1274,26 @@ export default function TaskWorkspace({
               {!filteredTasks.length && (
                 <p>No tasks match the selected projects and filters.</p>
               )}
+            </div>
+          )}
+          {mode === "list" && preferences.listLayout === "table" && (
+            <div className="workspace-table-scroll">
+              <table className="workspace-table">
+                <caption>Tasks in the selected projects</caption>
+                <thead><tr>{preferences.columns.map(column => <th key={column} scope="col" aria-sort={column === preferences.sortBy ? (preferences.sortDirection === 'asc' ? 'ascending' : 'descending') : undefined}>
+                  {column === 'projects' ? 'Projects and status' : <button onClick={() => updatePreferences({ ...preferences, sortBy: column, sortDirection: preferences.sortBy === column && preferences.sortDirection === 'asc' ? 'desc' : 'asc' })}>
+                    {{ title: 'Title', due_date: 'Due date', priority: 'Priority' }[column]}
+                    {preferences.sortBy === column ? (preferences.sortDirection === 'asc' ? ' ↑' : ' ↓') : ''}
+                  </button>}
+                </th>)}</tr></thead>
+                <tbody>{filteredTasks.map(t => <tr key={t.id}>{preferences.columns.map(column => <td key={column}>
+                  {column === 'title' ? <button disabled={busy} onClick={() => editDialog(t)}>{t.title}</button> :
+                    column === 'due_date' ? t.due_date?.slice(0, 10) || 'No date' :
+                    column === 'priority' ? t.priority :
+                    data!.contexts.filter(c => c.task_id === t.id && active.some(b => b.id === c.board_id) && (boards.find(b => b.id === c.board_id)?.project_id !== null || unassigned(t.id))).map(c => <button key={c.board_id} onClick={() => setOpenContext({ task: t.id, board: c.board_id })}>{name(boards.find(b => b.id === c.board_id)!)}: {statusLabels[c.status]}</button>)}
+                </td>)}</tr>)}</tbody>
+              </table>
+              {!filteredTasks.length && <p>No tasks match the selected projects and filters.</p>}
             </div>
           )}
           {mode === "calendar" && (

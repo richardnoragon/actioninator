@@ -111,3 +111,41 @@ Consult [FAQ](FAQ.md), [help framework and current availability](help_outline.md
 [release notes](CHANGELOG.md) and [security reporting](SECURITY.md). Include your platform,
 steps and sanitized error text in ordinary defect reports. Native accessibility and
 installation-package acceptance remain open release work.
+
+## Interface preferences
+
+Open **Tools → Interface…** to customize the interface. Changes save automatically
+on this device and do not change tasks or projects.
+
+- Choose Light, Dark, or System. System follows your operating system appearance.
+- English is the currently supported interface language.
+- Choose Cards or Table for the task list. Table columns can be hidden and reordered;
+  Title always stays visible. Set the sort field and direction here, or click a
+  sortable table heading to reverse its order. These choices are remembered.
+- Enable **Remember window size and location** in the desktop app. Moving/resizing
+  saves the normal window geometry, restored at the next launch. Width and height
+  can also be entered in logical pixels. A window from a disconnected monitor is
+  centered on an available monitor. Browser previews cannot move or resize their host window.
+- **Export settings** downloads a JSON file. **Import settings** validates a matching
+  Actioninator settings file before applying it. Imported window geometry takes effect
+  at the next desktop launch. This file contains only interface preferences, not task data.
+
+CPU and drive limits and their notifications are outside this project's scope.
+
+## Developer testing package and sample data
+
+The Linux x86_64 Docker testing package includes its image archive and launcher.
+Extract the complete folder and run `./launch.sh` from an X11/XWayland desktop with
+Docker, `xauth`, and `flock` available. The launcher loads the image automatically.
+No Git checkout, compiler, registry login, or source build is required on the tester's machine.
+
+The testing image enables `ACTIONINATOR_SAMPLE_DATA=1`. A fresh, isolated profile at
+`~/.local/share/actioninator-developer-test/profile` receives 3 projects, 18 tasks,
+4 calendar events, 3 categories, 3 linked notes, 2 fictional participants, and a completed
+time entry. Dates are relative to the initial launch. Samples include overdue/undated
+tasks, unassigned tasks, a custom Review column and shared tasks with independent status.
+Existing content is never replaced or merged with samples, and subsequent edits persist.
+
+For another fresh dataset, use `ACTIONINATOR_TEST_PROFILE=/absolute/new/folder ./launch.sh`.
+The regular application does not seed data unless that environment flag is explicitly enabled.
+See the package's `README.txt`, `manifest.json`, and `verification.log` for its exact contents.

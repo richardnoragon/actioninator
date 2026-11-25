@@ -16,8 +16,8 @@
   flex-direction: column;
   position: absolute;
   right: 0;
-  background: white;
-  border: 1px solid #a7b4c5;
+  background: var(--ui-surface);
+  border: 1px solid var(--ui-border);
   border-radius: 6px;
   padding: 0.4rem;
   width: 230px;
@@ -38,8 +38,8 @@
   justify-content: center;
 }
 .assistance-dialog {
-  background: white;
-  color: #18212f;
+  background: var(--ui-surface);
+  color: var(--ui-text);
   border-radius: 8px;
   padding: 1.2rem;
   width: min(920px, 90vw);
@@ -64,8 +64,8 @@
   margin: 0.2rem;
   border: 1px solid #8292a6;
   border-radius: 5px;
-  color: #18212f;
-  background: #f9fbff;
+  color: var(--ui-text);
+  background: var(--ui-subtle);
   cursor: pointer;
   font: inherit;
 }
@@ -119,8 +119,8 @@
   overflow: auto;
   z-index: 1200;
   padding: 1rem;
-  background: #f9fbff;
-  color: #18212f;
+  background: var(--ui-subtle);
+  color: var(--ui-text);
   border: 2px solid #173f85;
   box-shadow: 0 8px 30px #0003;
   border-radius: 8px;
@@ -146,8 +146,8 @@
   bottom: 1rem;
   left: 1rem;
   z-index: 40;
-  background: #f2f6ff;
-  color: #18212f;
+  background: var(--ui-subtle);
+  color: var(--ui-text);
   border: 1px solid #8292a6;
   padding: 0.7rem;
   max-width: 320px;
