@@ -532,6 +532,7 @@ fn main() {
         std::process::exit(2);
     }
     tauri::Builder::default()
+        .plugin(tauri_plugin_shell::init())
         .on_page_load(|window, _| {
             #[cfg(debug_assertions)]
             if std::env::var_os("ACTIONINATOR_NATIVE_PROBE").is_some() {
@@ -550,7 +551,8 @@ fn main() {
                 .join("calendar_todo.db");
             let mut db = Database::open(path).map_err(|e| format!("{}: {}", e.code, e.message))?;
             if std::env::var("ACTIONINATOR_SAMPLE_DATA").as_deref() == Ok("1") {
-                db.seed_sample_data().map_err(|e| format!("{}: {}", e.code, e.message))?;
+                db.seed_sample_data()
+                    .map_err(|e| format!("{}: {}", e.code, e.message))?;
             }
             app.manage(Store(Mutex::new(db)));
             Ok(())

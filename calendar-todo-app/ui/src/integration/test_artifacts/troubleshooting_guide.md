@@ -76,12 +76,12 @@ beforeEach(() => {
 **Solution**:
 ```typescript
 // Proper Tauri mock setup
-jest.mock('@tauri-apps/api/tauri', () => ({
+jest.mock('@tauri-apps/api/core', () => ({
   invoke: jest.fn()
 }));
 
 // Ensure mock is configured before imports
-const mockInvoke = require('@tauri-apps/api/tauri').invoke as jest.MockedFunction<typeof invoke>;
+const mockInvoke = require('@tauri-apps/api/core').invoke as jest.MockedFunction<typeof invoke>;
 ```
 
 ### 5. Database State Issues

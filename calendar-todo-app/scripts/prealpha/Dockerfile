@@ -1,7 +1,7 @@
 # Match the Debian 12 development build's glibc and WebKit ABI.
 FROM debian:bookworm-slim
 RUN apt-get update && apt-get install -y --no-install-recommends \
-    libwebkit2gtk-4.0-37 libgtk-3-0 libayatana-appindicator3-1 \
+    libwebkit2gtk-4.1-0 libgtk-3-0 libayatana-appindicator3-1 \
     librsvg2-common ca-certificates fonts-dejavu-core \
     && rm -rf /var/lib/apt/lists/*
 COPY actioninator /opt/actioninator/actioninator

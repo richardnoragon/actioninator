@@ -29,7 +29,11 @@ jobs:
 
       - name: Install UI dependencies
         working-directory: calendar-todo-app/ui
-        run: npm install
+        run: npm ci
+
+      - name: Audit UI dependencies
+        working-directory: calendar-todo-app/ui
+        run: npm audit --audit-level=low
 
       - name: Build UI and enforce bundle budgets
         working-directory: calendar-todo-app/ui

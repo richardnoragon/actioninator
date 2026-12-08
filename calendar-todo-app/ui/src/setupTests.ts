@@ -95,7 +95,7 @@ const mockImplementation = (command: string) => mockErrors.has(command)
   : Promise.resolve(mockResponses[command]);
 const mockInvoke = jest.fn(mockImplementation);
 
-jest.mock('@tauri-apps/api/tauri', () => ({ invoke: mockInvoke }));
+jest.mock('@tauri-apps/api/core', () => ({ invoke: mockInvoke }));
 
 (globalThis as any).mockTauriInvoke = mockInvoke;
 (globalThis as any).setMockResponse = (command: string, response: unknown) => {
