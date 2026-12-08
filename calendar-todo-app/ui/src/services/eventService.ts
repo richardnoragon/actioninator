@@ -1,4 +1,4 @@
-import { invoke } from '@tauri-apps/api/tauri';
+import { invoke } from '@tauri-apps/api/core';
 import type { Event } from '../types/Event';
 import type { RecurringRule } from './recurringService';
 

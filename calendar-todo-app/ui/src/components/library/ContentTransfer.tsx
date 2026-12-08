@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { invoke } from '@tauri-apps/api/tauri';
+import { invoke } from '@tauri-apps/api/core';
 export default function ContentTransfer() {
   const pending = useRef(false);
   const [busy, setBusy] = useState(false);

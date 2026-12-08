@@ -31,13 +31,7 @@
     );
   };
   // Exercise the actual IPC bridge after the real task/project UI workflows.
-  const invokeNative = (cmd,args={}) => new Promise((resolve,reject) => {
-    const ids=crypto.getRandomValues(new Uint32Array(2));
-    const cleanup=()=>{Reflect.deleteProperty(window,`_${ids[0]}`);Reflect.deleteProperty(window,`_${ids[1]}`);};
-    Object.defineProperty(window,`_${ids[0]}`,{configurable:true,value:value=>{cleanup();resolve(value);}});
-    Object.defineProperty(window,`_${ids[1]}`,{configurable:true,value:error=>{cleanup();reject(error);}});
-    window.__TAURI_IPC__({cmd,callback:ids[0],error:ids[1],...args});
-  });
+  const invokeNative = (cmd, args = {}) => window.__TAURI_INTERNALS__.invoke(cmd, args);
   const check=(condition,message)=>{if(!condition)throw new Error(message);};
   const dialog = () => document.querySelector('[role="dialog"]');
   const createProject = async (name) => {

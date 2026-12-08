@@ -61,7 +61,7 @@ export function PreferencesProvider({
     </Context.Provider>
   );
 }
-const native = () => "__TAURI_IPC__" in window;
+const native = () => "__TAURI_INTERNALS__" in window;
 export function WindowPreferences() {
   const { settings, update } = usePreferences();
   const latest = useRef({ settings, update });
@@ -73,8 +73,9 @@ export function WindowPreferences() {
     const unlisten: (() => void)[] = [];
     let timer: ReturnType<typeof setTimeout>;
     void (async () => {
-      const { appWindow, LogicalSize, LogicalPosition, availableMonitors } =
+      const { getCurrentWindow, LogicalSize, LogicalPosition, availableMonitors } =
         await import("@tauri-apps/api/window");
+      const appWindow = getCurrentWindow();
       const initial = latest.current.settings;
       if (initial.rememberWindow) {
         const monitors = await availableMonitors();

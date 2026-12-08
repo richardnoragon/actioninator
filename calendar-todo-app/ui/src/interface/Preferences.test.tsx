@@ -25,7 +25,7 @@ const win = {
   scaleFactor: jest.fn().mockResolvedValue(1),
 };
 jest.mock("@tauri-apps/api/window", () => ({
-  appWindow: win,
+  getCurrentWindow: () => win,
   LogicalSize: class {
     constructor(
       public width: number,
@@ -58,7 +58,7 @@ beforeAll(() => {
 beforeEach(() => {
   localStorage.clear();
   jest.clearAllMocks();
-  delete (window as any).__TAURI_IPC__;
+  delete (window as any).__TAURI_INTERNALS__;
 });
 function show() {
   render(
@@ -152,7 +152,7 @@ it("follows system theme changes and removes the listener on unmount", () => {
   expect(media.removeEventListener).toHaveBeenCalledWith("change", listener);
 });
 it("restores on-screen desktop geometry and centers disconnected monitor positions", async () => {
-  (window as any).__TAURI_IPC__ = jest.fn();
+  (window as any).__TAURI_INTERNALS__ = jest.fn();
   localStorage.setItem(
     SETTINGS_KEY,
     JSON.stringify({
@@ -173,7 +173,7 @@ it("restores on-screen desktop geometry and centers disconnected monitor positio
 });
 
 it("restores a visible desktop position and saves subsequent move/resize events", async () => {
-  (window as any).__TAURI_IPC__ = jest.fn();
+  (window as any).__TAURI_INTERNALS__ = jest.fn();
   localStorage.setItem(
     SETTINGS_KEY,
     JSON.stringify({
@@ -204,7 +204,7 @@ it("restores a visible desktop position and saves subsequent move/resize events"
 });
 
 it("does not restore desktop geometry when remembering is disabled", async () => {
-  (window as any).__TAURI_IPC__ = jest.fn();
+  (window as any).__TAURI_INTERNALS__ = jest.fn();
   render(
     <PreferencesProvider>
       <WindowPreferences />
